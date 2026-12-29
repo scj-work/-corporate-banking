@@ -1,345 +1,1031 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>厅堂业务速查通</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft Yahei", system-ui, sans-serif;
-        }
-        body {
-            background-color: #f7f9fc;
-            color: #333;
-            line-height: 1.6;
-            padding: 16px;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 12px;
-            overflow: hidden;
-        }
-        .header {
-            background-color: #447cb8;
-            color: #fff;
-            padding: 20px;
-            text-align: center;
-        }
-        .header h1 {
-            font-size: 24px;
-            margin-bottom: 4px;
-        }
-        .header p {
-            opacity: 0.9;
-            font-size: 15px;
-        }
-        .search-area {
-            padding: 18px 20px;
-            background: #fff;
-            border-bottom: 1px solid #e8edf3;
-        }
-        .search-box {
-            display: flex;
-            gap: 8px;
-        }
-        #searchInput {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1px solid #d8e2ee;
-            border-radius: 8px;
-            font-size: 16px;
-        }
-        .hot-btn-group {
-            margin-top: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            gap:8px;
-        }
-        .hot-btn {
-            padding:6px 12px;
-            background:#e8f0fa;
-            border:none;
-            border-radius:20px;
-            color:#447cb8;
-            font-size:14px;
-            cursor:pointer;
-        }
-        .tabs {
-            display: flex;
-            background: #f0f5fb;
-        }
-        .tab-item {
-            flex:1;
-            text-align:center;
-            padding:14px;
-            cursor:pointer;
-            font-size:16px;
-            color:#555;
-            border-bottom:3px solid transparent;
-        }
-        .tab-item.active {
-            color:#447cb8;
-            border-bottom-color:#447cb8;
-            font-weight:600;
-            background:#fff;
-        }
-        .content-wrap {
-            padding:20px;
-        }
-        .business-card {
-            background:#f7f9fc;
-            border-radius:10px;
-            margin-bottom:12px;
-            overflow:hidden;
-        }
-        .card-title {
-            padding:14px 16px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            cursor:pointer;
-        }
-        .card-title span{
-            font-weight:500;
-        }
-        .arrow{
-            transition: transform 0.2s;
-        }
-        .card-body{
-            padding:0 16px;
-            max-height:0;
-            overflow:hidden;
-            transition: all 0.25s ease;
-        }
-        .card-body.open{
-            padding:0 16px 16px;
-            max-height:2000px;
-        }
-        .item-row{
-            display:flex;
-            align-items:center;
-            margin:8px 0;
-        }
-        .dot{
-            width:12px;
-            height:12px;
-            border-radius:50%;
-            margin-right:8px;
-            flex-shrink:0;
-        }
-        .dot-blue{background:#447cb8;}
-        .dot-green{background:#63b970;}
-        .dot-red{background:#e86860;}
-        .dot-yellow{background:#f2b749;}
-        .tip-box{
-            background:#fff6e5;
-            padding:10px 12px;
-            border-radius:8px;
-            margin-top:10px;
-            font-size:14px;
-            color:#946414;
-        }
-        .step-row{
-            display:flex;
-            flex-wrap:wrap;
-            gap:6px;
-            margin:10px 0;
-        }
-        .step-item{
-            padding:6px 10px;
-            background:#e8f0fa;
-            border-radius:6px;
-            font-size:14px;
-        }
-        .hide{
-            display:none !important;
-        }
-        .footer{
-            text-align:center;
-            padding:16px;
-            font-size:13px;
-            color:#888;
-            border-top:1px solid #eee;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>对公业务办理指引 · 资料与流程</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<style>
+  :root{
+    --ink:#122a4b;
+    --ink-2:#3c5a80;
+    --ink-3:#6b86a6;
+    --line:#e2edf9;
+    --line-2:#d3e3f5;
+    --blue:#2f7fe0;
+    --blue-deep:#1c5fb8;
+    --blue-soft:#e8f2ff;
+    --blue-mist:#f2f8ff;
+    --paper:#ffffff;
+    --amber-bg:#fff8ea;
+    --amber-line:#f3ddb0;
+    --amber-ink:#9a6b12;
+    --radius:32px;
+    --shadow-lg:0 40px 90px -34px rgba(17,58,116,.42), 0 2px 10px rgba(17,58,116,.06);
+    --font:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 82% -12%, #e2f0ff 0%, rgba(226,240,255,0) 62%),
+      radial-gradient(900px 560px at 4% 8%, #eef7ff 0%, rgba(238,247,255,0) 58%),
+      linear-gradient(180deg,#fbfdff 0%,#f4f9ff 100%);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body.is-locked{overflow:hidden}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px 96px}
+
+  /* ===== 顶部 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:blur(14px) saturate(150%);
+    background:rgba(251,253,255,.82);
+    border-bottom:1px solid rgba(211,227,245,.75);
+  }
+  .topbar-in{max-width:1160px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:14px}
+  .mark{
+    width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(140deg,#4d95ea,#1c5fb8);
+    box-shadow:0 8px 18px -8px rgba(28,95,184,.7);
+    display:grid;place-items:center;
+  }
+  .mark svg{width:20px;height:20px;fill:#fff}
+  .brand{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+  .brand b{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .brand span{font-size:11.5px;color:var(--ink-3);letter-spacing:1.6px;text-transform:uppercase}
+  .topbar .spacer{flex:1}
+  .chip-org{
+    font-size:12px;color:var(--blue-deep);background:var(--blue-soft);
+    border:1px solid var(--line-2);padding:7px 13px;border-radius:999px;letter-spacing:.3px;
+  }
+
+  /* ===== 首屏 ===== */
+  .hero{padding:66px 0 40px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:2.4px;color:var(--blue-deep);
+    background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;
+    box-shadow:0 6px 16px -12px rgba(28,95,184,.5);
+  }
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--blue);display:block}
+  h1{
+    margin:22px 0 0;font-size:46px;line-height:1.24;font-weight:700;letter-spacing:-.5px;
+  }
+  h1 em{font-style:normal;color:var(--blue-deep)}
+  .sub{
+    margin-top:18px;max-width:620px;font-size:15px;line-height:1.85;color:var(--ink-2);font-weight:300;
+  }
+  .stats{display:flex;gap:38px;margin-top:32px;flex-wrap:wrap}
+  .stat b{display:block;font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .stat span{font-size:12.5px;color:var(--ink-3);letter-spacing:.6px}
+  .stat{position:relative;padding-left:16px}
+  .stat::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(180deg,#9fc7f4,#2f7fe0)}
+
+  /* ===== 一级菜单 ===== */
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+  .section-head h2{font-size:19px;font-weight:700;letter-spacing:.2px}
+  .section-head p{font-size:12.5px;color:var(--ink-3)}
+  .grid-l1{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card-l1{
+    position:relative;text-align:left;border:1px solid var(--line);
+    background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);
+    border-radius:26px;padding:28px 26px 26px;cursor:pointer;
+    box-shadow:0 18px 40px -32px rgba(17,58,116,.45);
+    transition:transform .36s cubic-bezier(.2,.8,.2,1), box-shadow .36s, border-color .36s;
+    overflow:hidden;
+  }
+  .card-l1::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,#e8f2ff 0%,rgba(232,242,255,0) 70%);
+    transition:transform .5s ease, opacity .4s;
+    opacity:.9;
+  }
+  .card-l1:hover{transform:translateY(-6px);border-color:#bcd9f6;box-shadow:0 34px 60px -30px rgba(17,58,116,.42)}
+  .card-l1:hover::after{transform:scale(1.25)}
+  .card-l1:active{transform:translateY(-2px) scale(.995)}
+  .card-l1 .idx{
+    font-size:11px;letter-spacing:2px;color:var(--ink-3);font-weight:500;
+  }
+  .card-l1 .ic{
+    width:46px;height:46px;border-radius:14px;margin:16px 0 0;
+    background:var(--blue-soft);border:1px solid #dbeafc;
+    display:grid;place-items:center;color:var(--blue-deep);
+  }
+  .card-l1 .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .card-l1 h3{margin-top:16px;font-size:18.5px;font-weight:700;letter-spacing:.2px}
+  .card-l1 p{margin-top:9px;font-size:13px;line-height:1.7;color:var(--ink-3);min-height:44px}
+  .card-l1 .foot{
+    margin-top:18px;padding-top:15px;border-top:1px dashed var(--line-2);
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12.5px;color:var(--blue-deep);font-weight:500;
+  }
+  .card-l1 .foot .n{color:var(--ink-3);font-weight:400}
+  .card-l1 .arrow{transition:transform .3s}
+  .card-l1:hover .arrow{transform:translateX(4px)}
+
+  /* ===== 气泡层 ===== */
+  .overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:26px}
+  .overlay.show{display:flex}
+  .veil{
+    position:absolute;inset:0;background:rgba(236,245,255,.5);
+    -webkit-backdrop-filter:blur(20px) saturate(140%);
+    backdrop-filter:blur(20px) saturate(140%);
+    opacity:0;transition:opacity .42s ease;
+  }
+  .overlay.show .veil{opacity:1}
+  .bubble{
+    position:relative;width:min(1100px,100%);max-height:calc(100vh - 62px);
+    display:flex;flex-direction:column;overflow:hidden;
+    background:#fff;border-radius:var(--radius);
+    box-shadow:var(--shadow-lg), 0 0 0 1px rgba(122,172,229,.2);
+    opacity:0;transition:transform .56s cubic-bezier(.22,.9,.16,1), opacity .38s ease;
+    will-change:transform;
+  }
+  .bubble::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;
+    background:radial-gradient(700px 190px at 18% 0%, #e9f3ff 0%, rgba(233,243,255,0) 72%);
+  }
+  .bubble-head{
+    position:relative;padding:30px 34px 22px;display:flex;align-items:flex-start;gap:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .bubble-head .tt{flex:1;min-width:0}
+  .bubble-head .kicker{
+    font-size:11.5px;letter-spacing:2.2px;color:var(--blue);font-weight:500;text-transform:uppercase;
+  }
+  .bubble-head h2{font-size:25px;font-weight:700;margin-top:8px;letter-spacing:-.2px}
+  .bubble-head .meta{margin-top:9px;font-size:12.5px;color:var(--ink-3)}
+  .icon-btn{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);
+    background:#fff;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;
+    transition:background .25s, border-color .25s, transform .25s, color .25s;
+  }
+  .icon-btn:hover{background:var(--blue-soft);border-color:#bcd9f6;color:var(--blue-deep);transform:rotate(90deg)}
+  .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+  .bubble-body{position:relative;overflow:auto;padding:26px 34px 32px;flex:1}
+  .bubble-body::-webkit-scrollbar{width:10px}
+  .bubble-body::-webkit-scrollbar-thumb{background:#d8e7f8;border-radius:99px;border:3px solid #fff}
+
+  .view{transition:opacity .3s ease, transform .35s ease}
+  .view.hide{display:none}
+
+  /* 二级菜单卡片 */
+  .grid-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .op{
+    border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#fff,#fcfdff);
+    padding:20px 21px 18px;display:flex;flex-direction:column;gap:0;
+    transition:border-color .3s, box-shadow .3s, transform .3s;
+    animation:rise .45s both;
+  }
+  .op:hover{border-color:#c3ddf8;box-shadow:0 20px 40px -32px rgba(17,58,116,.5)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .op-top{display:flex;align-items:center;gap:10px}
+  .op-num{
+    width:26px;height:26px;border-radius:9px;background:var(--blue-soft);color:var(--blue-deep);
+    font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .op h4{font-size:15.5px;font-weight:700;letter-spacing:.1px;flex:1}
+  .tag-flow{
+    font-size:11px;font-weight:500;color:#0d7a5f;background:#e7f8f2;border:1px solid #bfe8da;
+    padding:3px 8px;border-radius:7px;white-space:nowrap;
+  }
+  .tag-wait{
+    font-size:11px;font-weight:500;color:#8b7a5a;background:#faf5ea;border:1px solid #eee0c8;
+    padding:3px 8px;border-radius:7px;white-space:nowrap;
+  }
+  .mats{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .mat{display:flex;gap:9px;font-size:12.8px;line-height:1.62;color:var(--ink-2)}
+  .mat i{
+    flex:0 0 auto;width:14px;height:14px;border-radius:50%;margin-top:3px;
+    border:1.4px solid #b7d4f2;position:relative;background:#fff;
+  }
+  .mat i::after{
+    content:"";position:absolute;left:3.4px;top:3.4px;width:6px;height:6px;border-radius:50%;background:var(--blue);
+    opacity:.45;transition:opacity .25s;
+  }
+  .op:hover .mat i::after{opacity:1}
+  .tip{
+    margin-top:14px;display:flex;gap:9px;padding:10px 12px;border-radius:12px;
+    background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber-ink);
+    font-size:12px;line-height:1.66;
+  }
+  .tip b{font-weight:700;flex:0 0 auto}
+  .op-foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .op-foot .cnt{font-size:11.5px;color:var(--ink-3)}
+  .btn-flow{
+    border:0;cursor:pointer;font-family:var(--font);
+    background:linear-gradient(140deg,#3f89e6,#1c5fb8);color:#fff;
+    font-size:12.5px;font-weight:500;padding:9px 15px;border-radius:10px;
+    display:inline-flex;align-items:center;gap:7px;
+    box-shadow:0 12px 22px -14px rgba(28,95,184,.9);
+    transition:transform .26s, box-shadow .26s, filter .26s;
+  }
+  .btn-flow:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 16px 26px -14px rgba(28,95,184,.95)}
+  .btn-flow svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini-flow{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+  .mini-flow .row{display:flex;align-items:center;gap:9px;font-size:12.4px;color:var(--ink-2)}
+  .mini-flow .row>span{
+    flex:0 0 auto;width:18px;height:18px;border-radius:6px;background:#f0f7ff;border:1px solid #dbeafb;
+    color:var(--blue-deep);font-size:10.5px;font-weight:700;display:grid;place-items:center;
+  }
+  .mini-flow .row b{font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini-flow .row i{
+    font-style:normal;flex:0 0 auto;font-size:10.5px;padding:2px 6px;border-radius:5px;border:1px solid;
+  }
+  .mini-flow .row i.m{color:#1c5fb8;background:#edf5ff;border-color:#cfe3fa}
+  .mini-flow .row i.c{color:#8a5a12;background:#fff6e7;border-color:#f0dcbb}
+  .wait-note{
+    margin-top:14px;border:1px dashed var(--line-2);border-radius:12px;background:var(--blue-mist);
+    padding:12px 13px;font-size:12.3px;line-height:1.7;color:var(--ink-3);
+  }
+
+  /* ===== 便利贴流程 ===== */
+  .flow-bar{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .btn-back{
+    border:1px solid var(--line-2);background:#fff;cursor:pointer;font-family:var(--font);
+    color:var(--ink-2);font-size:12.5px;padding:8px 13px;border-radius:10px;
+    display:inline-flex;align-items:center;gap:7px;transition:background .25s,border-color .25s,color .25s;
+  }
+  .btn-back:hover{background:var(--blue-soft);border-color:#bcd9f6;color:var(--blue-deep)}
+  .btn-back svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .flow-bar .who{font-size:12px;color:var(--ink-3)}
+  .flow-bar .who b{color:var(--ink-2);font-weight:500}
+  .flow-title{font-size:17px;font-weight:700;margin-left:auto}
+
+  .deck-wrap{position:relative;padding:4px 0 0}
+  .deck{
+    position:relative;perspective:1500px;transition:height .38s cubic-bezier(.3,.8,.3,1);
+  }
+  .deck::before,.deck::after{
+    content:"";position:absolute;left:20px;right:20px;bottom:-7px;height:9px;z-index:0;
+    border-radius:0 0 16px 16px;background:#e9f2fd;border:1px solid #dbe9f8;border-top:0;
+  }
+  .deck::after{left:38px;right:38px;bottom:-13px;height:9px;background:#f1f7fe;opacity:.7}
+
+  .note{
+    position:absolute;inset:0 auto auto 0;width:100%;z-index:1;
+    border-radius:18px;background:#fff;border:1px solid #dcebfa;
+    box-shadow:0 26px 50px -34px rgba(17,58,116,.55);
+    padding:26px 28px;
+    opacity:0;pointer-events:none;
+    transform:translateY(16px) scale(.96);
+    transform-origin:left center;transform-style:preserve-3d;
+    transition:transform .58s cubic-bezier(.24,.88,.2,1), opacity .42s ease;
+    overflow:hidden;
+  }
+  .note::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,#72b0f0,#2f7fe0);
+  }
+  .note.is-active{position:relative;opacity:1;pointer-events:auto;transform:none;z-index:3}
+  .note.is-done{opacity:0;transform:rotateY(-98deg) translateX(-2%) scale(.97);z-index:2}
+  .note.is-pending{opacity:0;transform:translateY(18px) scale(.955);z-index:1}
+
+  .note-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .step-no{
+    font-size:11.5px;font-weight:700;letter-spacing:1.4px;color:#fff;
+    background:linear-gradient(140deg,#4d95ea,#1c5fb8);
+    padding:5px 10px;border-radius:8px;
+  }
+  .note-head h5{font-size:16.5px;font-weight:700;flex:1;min-width:130px}
+  .role{
+    font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid;
+  }
+  .role.maker{color:#1c5fb8;background:#edf5ff;border-color:#cfe3fa}
+  .role.checker{color:#8a5a12;background:#fff6e7;border-color:#f0dcbb}
+  .note-body{margin-top:16px;display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:center}
+  .note-body.no-shot{grid-template-columns:1fr}
+  .note-text{font-size:13.2px;line-height:1.85;color:var(--ink-2)}
+  .note-text .sub-steps{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .note-text .sub-steps div{display:flex;gap:8px;font-size:12.6px;color:var(--ink-3)}
+  .note-text .sub-steps span{
+    flex:0 0 auto;width:17px;height:17px;border-radius:5px;background:var(--blue-soft);color:var(--blue-deep);
+    font-size:10.5px;font-weight:700;display:grid;place-items:center;margin-top:2px;
+  }
+  .shot{
+    position:relative;border-radius:12px;overflow:hidden;border:1px solid #dbe9f8;
+    box-shadow:0 12px 26px -20px rgba(17,58,116,.6);cursor:zoom-in;background:#f7fbff;
+  }
+  .shot img{display:block;width:100%;height:auto}
+  .shot-cap{
+    margin-top:8px;font-size:11px;color:#9aafc6;letter-spacing:.4px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .shot-cap::before{content:"";width:10px;height:1px;background:#c9dcf2}
+  .shot .zoom{
+    position:absolute;right:8px;bottom:8px;font-size:10.5px;color:#fff;
+    background:rgba(18,42,75,.62);padding:3px 7px;border-radius:6px;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s;
+  }
+  .shot:hover .zoom{opacity:1}
+
+  .deck-nav{display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap}
+  .dots{display:flex;gap:7px;align-items:center}
+  .dot{
+    width:7px;height:7px;border-radius:99px;border:0;background:#d6e6f8;cursor:pointer;padding:0;
+    transition:width .3s, background .3s;
+  }
+  .dot.on{width:22px;background:var(--blue)}
+  .deck-nav .spacer{flex:1}
+  .btn{
+    border:1px solid var(--line-2);background:#fff;color:var(--ink-2);cursor:pointer;
+    font-family:var(--font);font-size:12.5px;padding:9px 16px;border-radius:10px;
+    display:inline-flex;align-items:center;gap:7px;transition:background .25s,border-color .25s,color .25s,opacity .25s;
+  }
+  .btn:hover{background:var(--blue-soft);border-color:#bcd9f6;color:var(--blue-deep)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(140deg,#3f89e6,#1c5fb8);border-color:transparent;color:#fff}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .counter{font-size:12px;color:var(--ink-3)}
+
+  /* ===== 灯箱 ===== */
+  .lightbox{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:5vw;cursor:zoom-out}
+  .lightbox.show{display:flex}
+  .lightbox .lb-veil{position:absolute;inset:0;background:rgba(9,28,52,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lightbox img{position:relative;max-width:min(1180px,92vw);max-height:88vh;border-radius:12px;box-shadow:0 30px 70px rgba(0,0,0,.5);background:#fff}
+  .lb-tip{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px;letter-spacing:1px}
+
+  .page-foot{margin-top:46px;font-size:11.5px;color:#9aafc6;text-align:center;line-height:1.9}
+
+  @media (max-width:920px){
+    h1{font-size:34px}
+    .grid-l1{grid-template-columns:1fr}
+    .card-l1 p{min-height:0}
+    .bubble-head{padding:24px 22px 18px}
+    .bubble-body{padding:20px 22px 26px}
+    .note-body{grid-template-columns:1fr}
+    .hero{padding:46px 0 30px}
+    .wrap{padding:0 18px 70px}
+    .overlay{padding:12px}
+    .bubble{max-height:calc(100vh - 24px);border-radius:24px}
+    .flow-title{margin-left:0;width:100%}
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>厅堂业务速查通</h1>
-            <p>先查再核验，客户少跑腿，等候更省心</p>
-        </div>
-        <div class="search-area">
-            <div class="search-box">
-                <input id="searchInput" placeholder="搜索业务，例如：证书重置、三方存管">
-            </div>
-            <div class="hot-btn-group">
-                <button class="hot-btn" data-key="开户">对公新开户</button>
-                <button class="hot-btn" data-key="证书">证书重置</button>
-                <button class="hot-btn" data-key="三方">三方存管</button>
-            </div>
-        </div>
-        <div class="tabs">
-            <div class="tab-item active" data-tab="account">账户类业务</div>
-            <div class="tab-item" data-tab="settle">结算类业务</div>
-            <div class="tab-item" data-tab="网银">网银证书业务</div>
-        </div>
-        <div class="content-wrap">
-            <!-- 账户类 -->
-            <div class="tab-panel" id="account">
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>对公开户</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="item-row"><span class="dot dot-blue"></span>营业执照原件</div>
-                        <div class="item-row"><span class="dot dot-green"></span>法人身份证复印件</div>
-                        <div class="item-row"><span class="dot dot-red"></span>法人授权书加盖公章</div>
-                        <div class="item-row"><span class="dot dot-yellow"></span>法人无法到场需提供经办人证件</div>
-                        <div class="tip-box">💡温馨提示：资料提前复印齐全，避免客户来回补材料</div>
-                    </div>
-                </div>
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>账户变更</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="item-row"><span class="dot dot-blue"></span>变更证明原件</div>
-                        <div class="item-row"><span class="dot dot-green"></span>经办人身份证复印件</div>
-                        <div class="item-row"><span class="dot dot-red"></span>变更申请表加盖公章</div>
-                        <div class="tip-box">💡温馨提示：名称变更同步需要更新网银信息</div>
-                    </div>
-                </div>
-            </div>
-            <!-- 结算类 -->
-            <div class="tab-panel hide" id="settle">
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>三方存管签约</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="item-row"><span class="dot dot-blue"></span>证券账户信息原件</div>
-                        <div class="item-row"><span class="dot dot-green"></span>法人、经办人复印件</div>
-                        <div class="item-row"><span class="dot dot-red"></span>协议加盖公章</div>
-                        <div class="tip-box">💡温馨提示：确认证券端已预开通，再来银行办理</div>
-                    </div>
-                </div>
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>代发工资</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="item-row"><span class="dot dot-green"></span>员工清单复印件</div>
-                        <div class="item-row"><span class="dot dot-red"></span>代发协议加盖公章</div>
-                        <div class="tip-box">💡温馨提示：清单格式按照模板整理，避免导入失败</div>
-                    </div>
-                </div>
-            </div>
-            <!-- 网银证书 -->
-            <div class="tab-panel hide" id="网银">
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>新开户网银激活</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="step-row">
-                            <span class="step-item">①登录企业网银</span>
-                            <span class="step-item">②录入经办人信息</span>
-                            <span class="step-item">③下载证书</span>
-                            <span class="step-item">④设置密码激活</span>
-                        </div>
-                        <div class="tip-box">💡温馨提示：证书下载后妥善保存，及时告知客户密码保管要求</div>
-                    </div>
-                </div>
-                <div class="business-card">
-                    <div class="card-title">
-                        <span>证书过期重置激活</span>
-                        <span class="arrow">▼</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="step-row">
-                            <span class="step-item">①提交重置申请</span>
-                            <span class="step-item">②核验身份资料</span>
-                            <span class="step-item">③获取新证书码</span>
-                            <span class="step-item">④重新下载激活</span>
-                        </div>
-                        <div class="tip-box">💡温馨提示：过期太久无法线上续期，需要临柜办理</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="footer">
-            厅堂业务速查通｜版本更新：按需维护业务规则
-        </div>
+
+<!-- ===== 顶部栏 ===== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="mark">
+      <svg viewBox="0 0 24 24"><path d="M12 3 2.5 8.2h19L12 3Zm-6.2 7.4v7.1M12 10.4v7.1m5.7-7.1v7.1M4.6 19.9h14.8"/></svg>
     </div>
-    <script>
-        //标签切换
-        const tabs = document.querySelectorAll('.tab-item');
-        const panels = document.querySelectorAll('.tab-panel');
-        tabs.forEach(tab=>{
-            tab.onclick = ()=>{
-                tabs.forEach(t=>t.classList.remove('active'));
-                tab.classList.add('active');
-                const targetId = tab.dataset.tab;
-                panels.forEach(p=>{
-                    if(p.id === targetId) p.classList.remove('hide');
-                    else p.classList.add('hide');
-                })
+    <div class="brand">
+      <b>对公业务办理指引</b>
+      <span>CORPORATE BANKING · GUIDE</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="chip-org">内部培训与办理参考</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <div class="eyebrow"><i></i>资料清单 · 业务流程</div>
+    <h1>对公业务办理<br />资料与<em>流程</em>速查</h1>
+    <p class="sub">
+      按业务板块进入，点击任一操作即可查看该笔业务所需的证件、凭证与印章；涉及柜面之外的操作类业务，
+      以分步流程卡呈现经办、授权各环节的要点与网银界面示意。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>业务板块</span></div>
+      <div class="stat"><b>14</b><span>办理操作</span></div>
+      <div class="stat"><b>2</b><span>网银流程演示</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 一级菜单 ===== -->
+  <section>
+    <div class="section-head">
+      <h2>选择业务板块</h2>
+      <p>点击卡片展开二级菜单</p>
+    </div>
+    <div class="grid-l1" id="gridL1"></div>
+  </section>
+
+  <p class="page-foot">
+    本页内容用于内部办理参考，具体以行内最新制度、操作规程及当地监管要求为准。
+  </p>
+</main>
+
+<!-- ===== 气泡层（二级菜单 / 流程） ===== -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="veil" id="veil"></div>
+  <div class="bubble" id="bubble" role="dialog" aria-modal="true">
+    <div class="bubble-head">
+      <div class="tt">
+        <div class="kicker" id="bKicker">CATEGORY</div>
+        <h2 id="bTitle">业务板块</h2>
+        <div class="meta" id="bMeta"></div>
+      </div>
+      <button class="icon-btn" id="bClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="bubble-body">
+
+      <!-- 视图：二级菜单 -->
+      <div class="view" id="viewMenu">
+        <div class="grid-l2" id="gridL2"></div>
+      </div>
+
+      <!-- 视图：便利贴流程 -->
+      <div class="view hide" id="viewFlow">
+        <div class="flow-bar">
+          <button class="btn-back" id="btnBack">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            返回操作列表
+          </button>
+          <div class="who" id="flowWho"></div>
+          <div class="flow-title" id="flowTitle"></div>
+        </div>
+        <div class="deck-wrap">
+          <div class="deck" id="deck"></div>
+        </div>
+        <div class="deck-nav">
+          <button class="btn" id="btnPrev">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+            上一步
+          </button>
+          <div class="dots" id="dots"></div>
+          <div class="counter" id="counter"></div>
+          <div class="spacer"></div>
+          <button class="btn primary" id="btnNext">
+            下一步
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== 图片放大 ===== -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-veil"></div>
+  <img id="lbImg" alt="界面示意放大图" />
+  <div class="lb-tip">点击任意位置关闭</div>
+</div>
+
+<script>
+/* =========================================================
+   数据
+   ========================================================= */
+const SHOTS = {
+  nav:    "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LII1bYgBnob2LAxQYrEcL18Xn0g",
+  form:   "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QFiObmFHvoELcmxnoYlcmEtMnYf",
+  submit: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KfIrbJg2JofNXQx426Tcnfl5ntb",
+  todo:   "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FI5Ob653FopwzNxoEmecmH4snEX",
+  dfd:    "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WSVSbIqvtos5ERxN5pVcXC3Enlg",
+  approve:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RQ4bbenTeo46vzxmJdkcNPK1npf"
+};
+
+const ICONS = {
+  settle:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  account:'<svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5.5 10v8M18.5 10v8M3 20.5h18M10 10v8M14 10v8"/></svg>',
+  online:'<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg>'
+};
+
+const DATA = [
+  {
+    id:'settle',
+    kicker:'SETTLEMENT',
+    title:'对公结算类业务',
+    desc:'存管关系建立、转账与凭证、网银管理员及证书维护的常规结算操作。',
+    icon:ICONS.settle,
+    ops:[
+      {
+        name:'建立存管关系',
+        mats:[
+          '经办人有效身份证件原件及复印件',
+          '法定代表人（单位负责人）/ 授权代理人身份证件复印件',
+          '三方协议（银行联及客户联）',
+          '公章及法定代表人（单位负责人）/ 授权代理人名章，或预留印鉴'
+        ]
+      },
+      {
+        name:'对公转账',
+        mats:[
+          '转账凭证（结算业务委托书 / 支票 / 进账单）',
+          '预留印鉴'
+        ]
+      },
+      {
+        name:'凭证购买',
+        mats:[
+          '经办人有效身份证件原件',
+          '预留印鉴'
+        ],
+        tip:'当年首次购买支票，需先联系客户经理提前审批。'
+      },
+      {
+        name:'变更网银管理员',
+        mats:[
+          '经办人有效身份证件原件',
+          '新管理员身份证件原件或复印件',
+          '预留印鉴'
+        ]
+      },
+      {
+        name:'网银证书维护',
+        mats:[
+          '经办人有效身份证件原件',
+          '证书持有人身份证件原件或复印件',
+          '预留印鉴'
+        ]
+      }
+    ]
+  },
+  {
+    id:'account',
+    kicker:'ACCOUNT',
+    title:'对公账户类业务',
+    desc:'开户、变更与销户三类账户全生命周期业务，资料要求以受益所有人识别为核心。',
+    icon:ICONS.account,
+    ops:[
+      {
+        name:'开户业务',
+        mats:[
+          '营业执照正本或副本（或电子营业执照）',
+          '开户许可证 / 基本存款账户信息表（开立一般 / 专用 / 临时账户时）',
+          '法定代表人（单位负责人）有效身份证件',
+          '经办人身份证件（代办时）',
+          '网银管理员身份证复印件（如开通网银）',
+          '受益所有人身份证件复印件（个体工商户不涉及）',
+          '公司章程（涉及受益所有人识别时）',
+          '授权签章人有效身份证件（如有）',
+          '外汇业务登记凭证（涉及外汇账户时）',
+          '政府主管部门批准文件（如机关、事业单位、社会团体等）',
+          '公章、财务专用章、法人名章、预留个人名章（如有）'
+        ]
+      },
+      {
+        name:'变更业务',
+        mats:[
+          '营业执照正本或副本（或电子营业执照）（变更名称、地址、注册资金等时）',
+          '新法定代表人（单位负责人）有效身份证件（变更法定代表人时）',
+          '经办人有效身份证件（代办时）',
+          '开户许可证 / 基本存款账户信息表',
+          '受益所有人身份证件复印件（持股超 25%）',
+          '公司章程',
+          '印章缴销回执（公司名称变更时）',
+          '授权签章人有效身份证件（如有）',
+          '公章、财务专用章、法人名章、预留个人名章（如有）'
+        ]
+      },
+      {
+        name:'销户业务',
+        mats:[
+          '开户许可证 / 基本存款账户信息表',
+          '法定代表人（单位负责人）有效身份证件',
+          '经办人有效身份证件（代办时）',
+          '公章、财务专用章、法人名章、预留个人名章（如有）'
+        ],
+        tip:'有工商变更但未注销的，需先办理变更再销户，资料参考「变更业务」；工商已注销但账户仍有余额的，需全体股东签章。'
+      }
+    ]
+  },
+  {
+    id:'online',
+    kicker:'E-BANKING',
+    title:'网银高频业务',
+    desc:'企业网银日常操作：转账、对账、代发、查询与证书激活，多为经办 + 授权双人完成。',
+    icon:ICONS.online,
+    ops:[
+      {
+        name:'网银转账',
+        flow:{
+          who:'经办 + 授权双人操作',
+          steps:[
+            {
+              role:'maker', roleText:'经办',
+              title:'进入转账汇款模块',
+              text:'具有经办权限的企业网银操作用户登录企业网银客户端，在顶部菜单进入「转账支付」，选择「单笔转账」或「批量转账」。',
+              shot:SHOTS.nav
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'录入转账信息',
+              text:'依次填写付款账号；收款人户名、收款账号、开户银行；转账金额；用途 / 附言。',
+              subs:['收款账号、户名支持常用账号带出与智能补全','开户银行可输入关键字，由系统匹配行名与联行号','金额、用途为必输项，用途需与凭证一致'],
+              shot:SHOTS.form
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'核对信息并提交',
+              text:'确认付款账户、收款信息、金额与转账日期无误后点击「提交」，该笔任务进入待授权队列。',
+              shot:SHOTS.submit
+            },
+            {
+              role:'checker', roleText:'授权',
+              title:'授权 / 审批完成',
+              text:'具有授权 / 审批权限的操作人员登录企业网银，进入「首页」→「我的待办（任务中心）」→「审批」（或「待审批」任务列表），审核转账信息确认无误后点击「通过」，完成授权。',
+              shot:SHOTS.todo
             }
-        })
-        //展开收起卡片
-        const cards = document.querySelectorAll('.card-title');
-        cards.forEach(card=>{
-            card.onclick = ()=>{
-                const body = card.nextElementSibling;
-                const arrow = card.querySelector('.arrow');
-                body.classList.toggle('open');
-                arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+          ]
+        },
+        mats:[]
+      },
+      {
+        name:'网银对账',
+        mats:[], pending:'该操作的资料与岗位要求尚未录入，可先按行内网银对账规程准备。'
+      },
+      {
+        name:'网银代发',
+        flow:{
+          who:'经办 + 授权双人操作',
+          steps:[
+            {
+              role:'maker', roleText:'经办',
+              title:'进入代发模块并选择协议',
+              text:'具有经办权限的操作人员登录企业网银，进入代发功能模块（如「代发工资」或「现金管理 → 代发」），选择「代发工资」「代发奖金」等代发协议，先核对付款账号与协议信息。',
+              shot:SHOTS.dfd
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'上传或录入代发明细',
+              text:'上传工资表（Excel 格式），或在页面手动添加代发收款信息，包含员工姓名、账号、金额等；核对代发笔数与合计金额无误后提交。',
+              subs:['工资表模板需使用行内标准格式，账号、姓名、金额三列为必填','提交前核对「笔数 × 金额」与合计金额是否一致']
+            },
+            {
+              role:'checker', roleText:'授权',
+              title:'授权 / 审批完成',
+              text:'具有授权 / 审批权限的操作人员登录企业网银，进入「首页」→「我的待办（任务中心）」→「审批」（或「待审批」任务列表），核对代发明细与合计金额后点击「通过」。',
+              shot:SHOTS.approve
             }
-        })
-        //搜索
-        const input = document.getElementById('searchInput');
-        input.oninput = ()=>{
-            const keyword = input.value.trim().toLowerCase();
-            panels.forEach(p=>p.classList.remove('hide'));
-            tabs.forEach(t=>t.classList.remove('active'));
-            if(!keyword) {
-                tabs[0].click();
-                return;
-            }
-            panels.forEach(p=>{
-                const items = p.querySelectorAll('.business-card');
-                let hasMatch = false;
-                items.forEach(it=>{
-                    const title = it.querySelector('.card-title span').textContent.toLowerCase();
-                    if(title.includes(keyword)){
-                        it.classList.remove('hide');
-                        hasMatch = true;
-                    }else{
-                        it.classList.add('hide');
-                    }
-                })
-                if(!hasMatch) p.classList.add('hide');
-            })
-        }
-        //快捷搜索按钮
-        document.querySelectorAll('.hot-btn').forEach(btn=>{
-            btn.onclick = ()=>{
-                input.value = btn.dataset.key;
-                const evt = new Event('input');
-                input.dispatchEvent(evt);
-            }
-        })
-    </script>
-    </body>
+          ]
+        },
+        mats:[]
+      },
+      {
+        name:'账务查询',
+        mats:[], pending:'该操作的资料与权限配置尚未录入，可先按行内网银查询权限管理规定准备。'
+      },
+      {
+        name:'新开户 / 变更管理员证书激活',
+        mats:[], pending:'该操作的资料与激活方式尚未录入，通常需携带营业执照、管理员身份证件及预留印鉴到柜面办理。'
+      },
+      {
+        name:'证书维护激活',
+        mats:[], pending:'该操作的资料与办理渠道尚未录入，可参考「网银证书维护」的资料要求先行准备。'
+      }
+    ]
+  }
+];
+
+/* =========================================================
+   渲染一级菜单
+   ========================================================= */
+const gridL1 = document.getElementById('gridL1');
+
+DATA.forEach(function(cat, ci){
+  const opCount = cat.ops.length;
+  const flowCount = cat.ops.filter(function(o){ return !!o.flow; }).length;
+  const el = document.createElement('button');
+  el.className = 'card-l1';
+  el.type = 'button';
+  el.style.animationDelay = (ci * 0.06) + 's';
+  el.innerHTML =
+    '<div class="idx">0' + (ci + 1) + ' / ' + cat.kicker + '</div>' +
+    '<div class="ic">' + cat.icon + '</div>' +
+    '<h3>' + cat.title + '</h3>' +
+    '<p>' + cat.desc + '</p>' +
+    '<div class="foot">' +
+      '<span class="n">' + opCount + ' 项操作' + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
+      '<span class="arrow">→</span>' +
+    '</div>';
+  el.addEventListener('click', function(){ openBubble(cat, el); });
+  gridL1.appendChild(el);
+});
+
+/* =========================================================
+   气泡层
+   ========================================================= */
+const overlay = document.getElementById('overlay');
+const bubble  = document.getElementById('bubble');
+const bTitle  = document.getElementById('bTitle');
+const bKicker = document.getElementById('bKicker');
+const bMeta   = document.getElementById('bMeta');
+const viewMenu = document.getElementById('viewMenu');
+const viewFlow = document.getElementById('viewFlow');
+const gridL2  = document.getElementById('gridL2');
+const bodyEl  = bubble.querySelector('.bubble-body');
+let lastCardRect = null;
+let activeCat = null;
+
+function openBubble(cat, cardEl){
+  activeCat = cat;
+  lastCardRect = cardEl.getBoundingClientRect();
+
+  bKicker.textContent = cat.kicker + ' / 二级菜单';
+  bTitle.textContent = cat.title;
+  bMeta.textContent = '共 ' + cat.ops.length + ' 项操作 · 点击绿色标识的操作可查看分步流程';
+
+  renderMenu(cat);
+  showView('menu');
+
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.classList.add('is-locked');
+  bodyEl.scrollTop = 0;
+
+  // 先让面板完成布局，再测算从卡片放大到面板的起始变换
+  bubble.style.transition = 'none';
+  bubble.style.opacity = '0';
+  bubble.style.transform = 'none';
+  void bubble.offsetWidth;
+
+  const pr = bubble.getBoundingClientRect();
+  const cx = lastCardRect.left + lastCardRect.width / 2;
+  const cy = lastCardRect.top + lastCardRect.height / 2;
+  const pcx = pr.left + pr.width / 2;
+  const pcy = pr.top + pr.height / 2;
+  const sx = lastCardRect.width / pr.width;
+  const sy = lastCardRect.height / pr.height;
+  const sc = Math.max(0.12, Math.min(sx, sy) * 0.92);
+
+  bubble.style.transformOrigin = 'center center';
+  bubble.style.transform = 'translate(' + (cx - pcx) + 'px,' + (cy - pcy) + 'px) scale(' + sc + ')';
+
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      bubble.style.transition = 'transform .58s cubic-bezier(.22,.9,.16,1), opacity .4s ease, border-radius .5s ease';
+      bubble.style.transform = 'translate(0,0) scale(1)';
+      bubble.style.opacity = '1';
+    });
+  });
+}
+
+function closeBubble(){
+  const pr = bubble.getBoundingClientRect();
+  const rect = lastCardRect || { left: pr.left + pr.width/2, top: pr.top + pr.height/2, width: 40, height: 40 };
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const pcx = pr.left + pr.width / 2;
+  const pcy = pr.top + pr.height / 2;
+  const sc = Math.max(0.12, Math.min(rect.width / pr.width, rect.height / pr.height) * 0.92);
+
+  bubble.style.transition = 'transform .42s cubic-bezier(.4,0,.7,.4), opacity .34s ease';
+  bubble.style.transform = 'translate(' + (cx - pcx) + 'px,' + (cy - pcy) + 'px) scale(' + sc + ')';
+  bubble.style.opacity = '0';
+  overlay.classList.remove('show');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('is-locked');
+
+  window.setTimeout(function(){
+    bubble.style.transition = 'none';
+    bubble.style.transform = 'none';
+    bubble.style.opacity = '0';
+  }, 460);
+}
+
+document.getElementById('bClose').addEventListener('click', closeBubble);
+document.getElementById('veil').addEventListener('click', closeBubble);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(lightbox.classList.contains('show')){
+      lightbox.classList.remove('show');
+      return;
+    }
+    if(overlay.classList.contains('show')){
+      if(!viewFlow.classList.contains('hide')) showView('menu');
+      else closeBubble();
+    }
+    return;
+  }
+  if(!overlay.classList.contains('show')) return;
+  if(viewFlow.classList.contains('hide')) return;
+  if(e.key === 'ArrowRight') goStep(curStep + 1);
+  if(e.key === 'ArrowLeft')  goStep(curStep - 1);
+});
+
+/* =========================================================
+   二级菜单渲染
+   ========================================================= */
+function renderMenu(cat){
+  gridL2.innerHTML = '';
+  cat.ops.forEach(function(op, i){
+    const card = document.createElement('div');
+    card.className = 'op';
+    card.style.animationDelay = (i * 0.04) + 's';
+
+    let html = '<div class="op-top">' +
+      '<div class="op-num">' + String(i + 1).padStart(2,'0') + '</div>' +
+      '<h4>' + op.name + '</h4>' +
+      (op.flow ? '<span class="tag-flow">流程演示</span>' : '') +
+      (!op.flow && op.pending ? '<span class="tag-wait">待补充</span>' : '') +
+      '</div>';
+
+    if(op.mats && op.mats.length){
+      html += '<div class="mats">';
+      op.mats.forEach(function(m){
+        html += '<div class="mat"><i></i><span>' + m + '</span></div>';
+      });
+      html += '</div>';
+    }
+
+    if(op.tip){
+      html += '<div class="tip"><b>提示</b><span>' + op.tip + '</span></div>';
+    }
+
+    if(op.flow){
+      html += '<div class="mini-flow">';
+      op.flow.steps.forEach(function(st, k){
+        html += '<div class="row"><span>' + (k + 1) + '</span><b>' + st.title + '</b>' +
+                '<i class="' + (st.role === 'checker' ? 'c' : 'm') + '">' + st.roleText + '</i></div>';
+      });
+      html += '</div>';
+    }
+
+    if(!op.flow && op.pending){
+      html += '<div class="wait-note">' + op.pending + '</div>';
+    }
+
+    html += '<div class="op-foot">';
+    if(op.mats && op.mats.length){
+      html += '<span class="cnt">' + op.mats.length + ' 项资料</span>';
+    } else {
+      html += '<span class="cnt">' + (op.flow ? op.flow.steps.length + ' 个环节' : '资料清单待录入') + '</span>';
+    }
+    if(op.flow){
+      html += '<button class="btn-flow" type="button">查看流程' +
+              '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+    }
+    html += '</div>';
+
+    card.innerHTML = html;
+    if(op.flow){
+      card.querySelector('.btn-flow').addEventListener('click', function(){ openFlow(op); });
+    }
+    gridL2.appendChild(card);
+  });
+}
+
+function showView(name){
+  if(name === 'menu'){
+    viewFlow.classList.add('hide');
+    viewMenu.classList.remove('hide');
+    bKicker.textContent = activeCat.kicker + ' / 二级菜单';
+    bTitle.textContent = activeCat.title;
+    bMeta.textContent = '共 ' + activeCat.ops.length + ' 项操作 · 点击绿色标识的操作可查看分步流程';
+  } else {
+    viewMenu.classList.add('hide');
+    viewFlow.classList.remove('hide');
+  }
+  bodyEl.scrollTop = 0;
+}
+
+/* =========================================================
+   便利贴流程
+   ========================================================= */
+const deck = document.getElementById('deck');
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('counter');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const flowTitle = document.getElementById('flowTitle');
+const flowWho = document.getElementById('flowWho');
+const btnBack = document.getElementById('btnBack');
+let notes = [];
+let curStep = 0;
+
+btnBack.addEventListener('click', function(){ showView('menu'); });
+
+function openFlow(op){
+  flowTitle.textContent = op.name;
+  flowWho.innerHTML = '操作主体：<b>' + (op.flow.who || '') + '</b>';
+
+  deck.innerHTML = '';
+  dotsEl.innerHTML = '';
+  notes = [];
+  curStep = 0;
+
+  op.flow.steps.forEach(function(st, i){
+    const note = document.createElement('div');
+    note.className = 'note' + (i === 0 ? ' is-active' : ' is-pending');
+
+    let inner = '<div class="note-head">' +
+      '<span class="step-no">STEP ' + String(i + 1).padStart(2,'0') + '</span>' +
+      '<h5>' + st.title + '</h5>' +
+      '<span class="role ' + (st.role === 'checker' ? 'checker' : 'maker') + '">' + st.roleText + '</span>' +
+      '</div>';
+
+    inner += '<div class="note-body' + (st.shot ? '' : ' no-shot') + '">';
+    inner += '<div class="note-text">' + st.text;
+    if(st.subs && st.subs.length){
+      inner += '<div class="sub-steps">';
+      st.subs.forEach(function(s, k){
+        inner += '<div><span>' + (k + 1) + '</span><em style="font-style:normal">' + s + '</em></div>';
+      });
+      inner += '</div>';
+    }
+    inner += '</div>';
+    if(st.shot){
+      inner += '<div class="shot-col"><div class="shot"><img src="' + st.shot + '" alt="' + st.title + ' 界面示意" loading="lazy" /><span class="zoom">点击放大</span></div>' +
+               '<div class="shot-cap">企业网银界面示意 · 供对照参考</div></div>';
+    }
+    inner += '</div>';
+
+    note.innerHTML = inner;
+    deck.appendChild(note);
+    notes.push(note);
+
+    note.querySelectorAll('img').forEach(function(img){
+      if(img.complete) return;
+      img.addEventListener('load', syncHeight);
+    });
+
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (i === 0 ? ' on' : '');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 步');
+    dot.addEventListener('click', function(){ goStep(i); });
+    dotsEl.appendChild(dot);
+
+    const shot = note.querySelector('.shot');
+    if(shot){
+      shot.addEventListener('click', function(){ openLightbox(st.shot); });
+    }
+  });
+
+  showView('flow');
+  deck.style.transition = 'none';
+  notes.forEach(function(n){ ro.observe(n); });
+  syncHeight();
+  updateNav();
+  window.setTimeout(function(){ deck.style.transition = ''; }, 20);
+}
+
+function syncHeight(){
+  if(!notes.length) return;
+  const active = notes[curStep];
+  const h = active ? active.offsetHeight : 0;
+  if(h > 0) deck.style.height = h + 'px';
+}
+
+function updateNav(){
+  const total = notes.length;
+  counterEl.textContent = (curStep + 1) + ' / ' + total;
+  btnPrev.disabled = curStep === 0;
+  btnNext.disabled = curStep === total - 1;
+  const dots = dotsEl.querySelectorAll('.dot');
+  dots.forEach(function(d, i){ d.classList.toggle('on', i === curStep); });
+}
+
+function goStep(i){
+  if(i < 0 || i > notes.length - 1 || i === curStep) return;
+  const prev = notes[curStep];
+  const next = notes[i];
+
+  if(i > curStep){
+    prev.classList.remove('is-active');
+    prev.classList.add('is-done');
+    next.classList.remove('is-pending');
+    next.style.transitionDelay = '0s';
+    next.classList.add('is-active');
+  } else {
+    prev.classList.remove('is-active');
+    prev.classList.add('is-pending');
+    next.classList.remove('is-done');
+    next.classList.add('is-active');
+  }
+
+  curStep = i;
+  updateNav();
+  window.setTimeout(syncHeight, 30);
+  window.setTimeout(syncHeight, 240);
+}
+
+btnPrev.addEventListener('click', function(){ goStep(curStep - 1); });
+btnNext.addEventListener('click', function(){ goStep(curStep + 1); });
+
+const ro = new ResizeObserver(function(){ syncHeight(); });
+window.addEventListener('resize', syncHeight);
+
+/* =========================================================
+   图片放大
+   ========================================================= */
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+function openLightbox(src){
+  lbImg.src = src;
+  lightbox.classList.add('show');
+}
+lightbox.addEventListener('click', function(){
+  lightbox.classList.remove('show');
+});
+
+/* 初次进入时，面板与灯箱均为隐藏态 */
+bubble.style.transition = 'none';
+bubble.style.opacity = '0';
+lbImg.src = SHOTS.nav;
+</script>
+</body>
 </html>
