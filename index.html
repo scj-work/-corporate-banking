@@ -135,6 +135,7 @@
   .card-l1 .foot .n{color:var(--ink-3);font-weight:400}
   .card-l1 .foot .l1prep{display:none;font-size:11.5px;color:var(--blue-deep);font-weight:500;white-space:nowrap}
   .card-l1 .foot .l1prep.full{color:#0d7a5f}
+  .card-l1 .foot .l1prep.static{color:var(--ink-3);font-weight:400}
   body.precheck .card-l1 .foot .l1prep{display:inline}
   body.precheck .card-l1 .foot .n{display:none}
   .card-l1 .arrow{transition:transform .3s}
@@ -627,9 +628,9 @@
     .stat{flex:1;padding-left:11px}
     .stat b{font-size:20px}
     .stat span{font-size:11px}
-    .section-head{margin-bottom:16px}
+    .section-head{margin-bottom:16px;flex-direction:column;align-items:flex-start;gap:6px}
     .section-head h2{font-size:17px}
-    .section-head p{font-size:11.5px}
+    .section-head p{font-size:11.5px;line-height:1.7}
     .bubble-head h2{font-size:19px}
     .bubble-head .kicker{letter-spacing:1.4px;font-size:10.5px}
     .step-no{font-size:10px;padding:4px 8px;letter-spacing:1px}
@@ -685,9 +686,9 @@
       </button>
     </div>
     <div class="stats">
-      <div class="stat"><b>3</b><span>业务板块</span></div>
-      <div class="stat"><b>14</b><span>项业务</span></div>
-      <div class="stat"><b>2</b><span>流程演示</span></div>
+      <div class="stat"><b id="statCat">3</b><span>业务板块</span></div>
+      <div class="stat"><b id="statOp">14</b><span>项业务</span></div>
+      <div class="stat"><b id="statFlow">5</b><span>流程演示</span></div>
     </div>
   </section>
 
@@ -695,7 +696,7 @@
   <section>
     <div class="section-head">
       <h2>选择业务板块</h2>
-      <p>点击卡片查看各项业务所需材料</p>
+      <p>点开板块后，材料类业务查看所需证件与印章，网银类业务看分步操作流程</p>
     </div>
     <div class="grid-l1" id="gridL1"></div>
   </section>
@@ -975,6 +976,7 @@ const DATA = [
   {
     id:'online',
     kicker:'E-BANKING',
+    noFocus:true,
     title:'网银高频业务',
     desc:'企业网银日常操作：转账、对账、代发、查询与证书更新，多为经办 + 授权双人完成。',
     icon:ICONS.online,
@@ -1140,6 +1142,20 @@ const DATA = [
    ========================================================= */
 const gridL1 = document.getElementById('gridL1');
 
+(function statsBar(){
+  const catN = DATA.length;
+  const opN  = DATA.reduce(function(a, c){ return a + c.ops.length; }, 0);
+  const flowN = DATA.reduce(function(a, c){
+    return a + c.ops.filter(function(o){ return !!o.flow; }).length;
+  }, 0);
+  const s1 = document.getElementById('statCat');
+  const s2 = document.getElementById('statOp');
+  const s3 = document.getElementById('statFlow');
+  if(s1) s1.textContent = catN;
+  if(s2) s2.textContent = opN;
+  if(s3) s3.textContent = flowN;
+})();
+
 DATA.forEach(function(cat, ci){
   const opCount = cat.ops.length;
   const flowCount = cat.ops.filter(function(o){ return !!o.flow; }).length;
@@ -1153,7 +1169,7 @@ DATA.forEach(function(cat, ci){
     '<h3>' + cat.title + '</h3>' +
     '<p>' + cat.desc + '</p>' +
     '<div class="foot">' +
-      '<span class="n">' + opCount + ' 项业务材料' + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
+      '<span class="n">' + opCount + (cat.noFocus ? ' 项业务' : ' 项业务材料') + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
       '<span class="l1prep" data-cat="' + cat.id + '"></span>' +
       '<span class="arrow">→</span>' +
     '</div>';
@@ -1178,6 +1194,9 @@ let activeCat = null;
 
 function menuMeta(cat){
   var flow = cat.ops.filter(function(o){ return !!o.flow; }).length;
+  if(cat.noFocus){
+    return '共 ' + cat.ops.length + ' 项业务' + (flow ? ' · ' + flow + ' 项流程演示' : '') + ' · 点卡片直接看分步流程';
+  }
   return '共 ' + cat.ops.length + ' 项业务 · 点选单项查看所需材料' + (flow ? ' · ' + flow + ' 项含流程演示' : '');
 }
 
@@ -1284,6 +1303,7 @@ function focusMeta(card){
 }
 
 function focusOp(card, anchor){
+  if(!activeCat || activeCat.noFocus) return;   /* 该板块不做专项放大 */
   if(focusCard === card){
     if(!anchor) blurOp();   /* 再次点卡片本身 = 退出；勾选材料时保持 */
     return;
@@ -1347,7 +1367,7 @@ function renderMenu(cat){
       '<h4>' + op.name + '</h4>' +
       (op.flow ? '<span class="tag-flow">流程演示</span>' : '') +
       (!op.flow && op.pending ? '<span class="tag-wait">待补充</span>' : '') +
-      '<span class="focus-flag">专项模式 · 点空白退出</span>' +
+      (cat.noFocus ? '' : '<span class="focus-flag">专项模式 · 点空白退出</span>') +
       '</div>';
 
     if(op.mats && op.mats.length){
@@ -1406,6 +1426,7 @@ function renderMenu(cat){
     }
     card.addEventListener('click', function(e){
       if(e.target.closest('.mat, .btn-flow, button, a')) return;
+      if(cat.noFocus && op.flow){ openFlow(op); return; }   /* 该板块点卡片直接看流程 */
       focusOp(card);
     });
     gridL2.appendChild(card);
@@ -1443,9 +1464,10 @@ function syncFoot(){
   const chk = document.getElementById('footCheck');
   const inFlow = !viewFlow.classList.contains('hide');
   const pre = isPre();
+  const noChk = !!(activeCat && activeCat.noFocus);   /* 纯流程板块没有材料要核，底栏不出预审按钮 */
   nav.classList.toggle('hide', !inFlow);
-  chk.classList.toggle('hide', inFlow || !pre);
-  foot.classList.toggle('hide', !inFlow && !pre);
+  chk.classList.toggle('hide', inFlow || !pre || noChk);
+  foot.classList.toggle('hide', !inFlow && (!pre || noChk));
 }
 
 function renderLegend(cat){
@@ -1461,6 +1483,7 @@ function renderLegend(cat){
     const km = KIND_META[k];
     html += '<span class="lg ' + km.cls + '"><span class="dot"></span>' + km.label + '</span>';
   });
+  if(cat.noFocus){ legendEl.innerHTML = ''; return; }   /* 纯流程板块无材料图例 */
   html += '<span class="legend-note">「原件＋复印」「复印件」类材料，带原件到厅堂即可现场复印；印章类按业务需要携带。</span>';
   legendEl.innerHTML = html;
 }
@@ -1499,9 +1522,11 @@ function updateL1(){
     if(!total){
       const nEl = el.parentNode.querySelector('.n');
       el.textContent = nEl ? nEl.textContent : '';
+      el.classList.add('static');
       el.classList.remove('full');
       return;
     }
+    el.classList.remove('static');
     el.textContent = '业务齐全 ' + done + '/' + total;
     el.classList.toggle('full', done === total);
   });
