@@ -516,13 +516,17 @@
   .home-actions{display:none;margin-top:16px}
   body.precheck .home-actions{display:block}
   .print-btn{padding:10px 18px}
-  .picker{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
-    padding:16px;background:rgba(12,34,62,.34);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .picker{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+    padding:16px;background:rgba(12,34,62,.34);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    animation:pkIn .22s ease both}
+  @keyframes pkIn{from{opacity:0}to{opacity:1}}
   .picker.hide{display:none}
+  @keyframes pkBox{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
   .picker-box{
-    width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;
+    width:min(460px,100%);max-height:min(82vh,640px);display:flex;flex-direction:column;
     background:#fff;border:1px solid #dbe9f8;border-radius:18px;
     box-shadow:0 40px 80px -40px rgba(12,34,62,.6);overflow:hidden;
+    animation:pkBox .26s cubic-bezier(.22,.8,.32,1) both;
   }
   .picker-head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
   .picker-head b{display:block;font-size:15px;color:var(--ink)}
@@ -764,29 +768,30 @@
       </div>
     </div>
 
-    <!-- 选择要下载的业务 -->
-    <div class="picker hide" id="picker">
-      <div class="picker-box">
-        <div class="picker-head">
-          <b>选择要下载的业务</b>
-          <span id="pkHint">生成一份 A4 材料清单，含所选业务的全部材料</span>
-        </div>
-        <div class="picker-list" id="pickerList"></div>
-        <div class="picker-foot">
-          <button class="btn" id="pkAll" type="button">全选</button>
-          <button class="btn" id="pkNone" type="button">清空</button>
-          <span class="spacer"></span>
-          <button class="btn" id="pkCancel" type="button">取消</button>
-          <button class="btn primary" id="pkGo" type="button">生成 PDF</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <!-- ===== 图片放大 ===== -->
+<!-- 选择要下载的业务（独立浮层：首页与气泡内都可直接弹出） -->
+<div class="picker hide" id="picker">
+  <div class="picker-box">
+    <div class="picker-head">
+      <b>选择要下载的业务</b>
+      <span id="pkHint">生成一份 A4 材料清单，含所选业务的全部材料</span>
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+    <div class="picker-foot">
+      <button class="btn" id="pkAll" type="button">全选</button>
+      <button class="btn" id="pkNone" type="button">清空</button>
+      <span class="spacer"></span>
+      <button class="btn" id="pkCancel" type="button">取消</button>
+      <button class="btn primary" id="pkGo" type="button">生成 PDF</button>
+    </div>
+  </div>
+</div>
+
 <div class="lightbox" id="lightbox">
   <div class="lb-veil"></div>
   <img id="lbImg" alt="界面示意放大图" />
@@ -1248,6 +1253,7 @@ document.getElementById('bClose').addEventListener('click', closeBubble);
 document.getElementById('veil').addEventListener('click', closeBubble);
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
+    if(picker && !picker.classList.contains('hide')){ closePicker(); return; }
     if(lightbox.classList.contains('show')){
       lightbox.classList.remove('show');
       return;
@@ -1321,6 +1327,7 @@ document.addEventListener('click', function(e){
   if(e.target.closest('.op.is-focus')) return;
   if(e.target.closest('#footCheck')) return;      /* 底部按钮不退出 */
   if(e.target.closest('.bubble-head')) return;    /* 关闭按钮保持可用 */
+  if(e.target.closest('#picker')) return;          /* 选择面板内点击不退出 */
   blurOp();
 }, true);
 
