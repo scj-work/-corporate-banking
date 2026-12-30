@@ -1248,7 +1248,7 @@ DATA.forEach(function(cat, ci){
     '<h3>' + cat.title + '</h3>' +
     '<p>' + cat.desc + '</p>' +
     '<div class="foot">' +
-      '<span class="n">' + opCount + (cat.noFocus ? ' 项业务' : ' 项业务材料') + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
+      '<span class="n">' + opCount + (cat.noFocus ? ' 项业务' : ' 项业务及所需材料') + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
       '<span class="arrow">→</span>' +
     '</div>';
   el.addEventListener('click', function(){ openBubble(cat, el); });
