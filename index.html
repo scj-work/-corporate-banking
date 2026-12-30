@@ -492,18 +492,22 @@
     .topbar,.wrap,.overlay,.lightbox,.toast{display:none!important}
     .print-area{display:block!important;color:#122a4b;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;
-      border-bottom:2px solid #1c5fb8;padding-bottom:3mm;margin-bottom:3.6mm}
+      border-bottom:2px solid #1c5fb8;padding-bottom:2.4mm;margin-bottom:3mm}
     .ps-title{font-size:19pt;font-weight:700;letter-spacing:1px;line-height:1.2}
     .ps-sub{font-size:8pt;color:#6b86a6;letter-spacing:.5px;text-align:right;line-height:1.5}
-    .ps-meta{display:flex;flex-wrap:wrap;gap:3mm 7mm;font-size:8.6pt;color:#3c5a80;margin-bottom:4mm}
+    .ps-meta{display:flex;flex-wrap:wrap;gap:2.4mm 7mm;font-size:8.4pt;color:#3c5a80;margin-bottom:3.2mm}
     .ps-meta .fill{display:inline-block;min-width:36mm;border-bottom:1px solid #9fb3c9;margin-left:2mm}
     .ps-count{font-weight:700;color:#1c5fb8}
     .ps-groups{column-count:2;column-gap:8mm}
-    .ps-group{break-inside:avoid;page-break-inside:avoid;margin-bottom:2.6mm}
-    .ps-gt{font-size:8.6pt;font-weight:700;color:#1c5fb8;margin-bottom:1.2mm;
-      border-left:2.5px solid #2f7fe0;padding-left:2.5mm;line-height:1.4}
-    .ps-gt small{display:inline;font-weight:400;color:#7f97b2;font-size:7pt;letter-spacing:.3px;margin-left:1.6mm}
-    .ps-item{display:flex;gap:2mm;font-size:8.5pt;line-height:1.4;margin-bottom:1.3mm;align-items:flex-start}
+    .ps-group{break-inside:avoid;page-break-inside:avoid;margin-bottom:2.1mm;
+      border:1px solid #dbe8f6;border-radius:1.5mm;padding:1.8mm 2.4mm 1.3mm}
+    .ps-gt{display:flex;align-items:baseline;gap:1.6mm;font-size:8.6pt;font-weight:700;color:#1c5fb8;
+      margin-bottom:1.2mm;border-left:2.5px solid #2f7fe0;padding-left:2.2mm;line-height:1.4}
+    .ps-gt b{font-size:7pt;color:#93b2d6;font-weight:700;letter-spacing:.3px}
+    .ps-gn{flex:1;min-width:0}
+    .ps-gc{font-style:normal;font-weight:400;font-size:6.8pt;color:#b4732a;white-space:nowrap}
+    .ps-gt small{display:inline;font-weight:400;color:#7f97b2;font-size:6.8pt;letter-spacing:.3px;white-space:nowrap}
+    .ps-item{display:flex;gap:2mm;font-size:8.4pt;line-height:1.32;margin-bottom:1mm;align-items:flex-start}
     .ps-box{flex:0 0 auto;width:2.8mm;height:2.8mm;border:1px solid #7d93ab;margin-top:1.1mm}
     .ps-txt{flex:1;min-width:0}
     .ps-note{display:block;font-size:6.8pt;color:#9aafc6;line-height:1.35}
@@ -512,7 +516,7 @@
     .ps-extra{margin-top:4mm;border:1px solid #dbe7f4;padding:2.6mm 3mm 1mm;font-size:8.2pt;color:#5a7391}
     .ps-extra b{font-weight:700;color:#3c5a80;display:block;margin-bottom:1mm}
     .ps-extra i{display:block;border-bottom:1px dotted #c9dcf2;height:6.5mm}
-    .ps-sign{display:flex;gap:6mm;margin-top:3.5mm;padding-top:3mm;border-top:1px dashed #c9dcf2;
+    .ps-sign{display:flex;gap:6mm;margin-top:2.6mm;padding-top:2.6mm;border-top:1px dashed #c9dcf2;
       font-size:9pt;color:#3c5a80}
     .ps-sign span{flex:1}
     .ps-sign i{display:inline-block;min-width:30mm;border-bottom:1px solid #9fb3c9;margin-left:2mm}
@@ -715,8 +719,7 @@
         </button>
       </div>
       <div class="foot-check hide" id="footCheck">
-        <div class="ck-sum"><b id="ckDone">0</b><i>/</i><span id="ckTotal">0</span> 已备
-          <em id="ckMiss">缺 0 项</em></div>
+        <div class="ck-sum"><em id="ckMiss">0/0</em> 项业务待补</div>
         <div class="ck-progress"><i id="ckBar"></i></div>
         <button class="btn" id="btnOnlyMiss" type="button">只看缺件</button>
         <button class="btn" id="btnPrintMiss" type="button" title="打印本板块的缺件清单">
@@ -1266,24 +1269,23 @@ function renderLegend(cat){
 
 function updateCounts(){
   if(!activeCat) return;
-  let total = 0, done = 0;
+  let total = 0;
   const cards = gridL2.querySelectorAll('.op');
   cards.forEach(function(card){
     const mats = card.querySelectorAll('.mat');
     if(!mats.length) return;
     const d = card.querySelectorAll('.mat.done').length;
     const prep = card.querySelector('.prep');
-    if(prep) prep.textContent = (d === mats.length) ? '已备 ' + d + '/' + mats.length + ' · 齐全' : '已备 ' + d + '/' + mats.length;
+    if(prep) prep.textContent = (d === mats.length) ? '本项材料齐全' : '本项缺 ' + (mats.length - d) + ' 项 / 共 ' + mats.length;
     card.classList.toggle('all-done', d === mats.length);
-    total += mats.length;
-    done += d;
+    total += 1;
   });
-  ckDoneEl.textContent = done;
-  ckTotalEl.textContent = total;
-  ckMissEl.textContent = '缺 ' + (total - done) + ' 项';
-  ckBarEl.style.width = total ? (done / total * 100) + '%' : '0%';
-  bMeta.textContent = menuMeta(activeCat) + (isPre() ? ' · 已备 ' + done + '/' + total : '');
-  const complete = gridL2.querySelectorAll('.op.all-done').length;
+  const ready = gridL2.querySelectorAll('.op.all-done').length;
+  const pending = total - ready;
+  ckMissEl.textContent = pending + '/' + total;
+  ckBarEl.style.width = total ? (ready / total * 100) + '%' : '0%';
+  bMeta.textContent = menuMeta(activeCat) + (isPre() ? ' · 每项业务材料单独核对' : '');
+  const complete = ready;
   missingEmpty.classList.toggle('show',
     document.body.classList.contains('only-missing') && cards.length > 0 && complete === cards.length);
 }
@@ -1292,10 +1294,10 @@ function updateL1(){
   DATA.forEach(function(cat){
     let total = 0, done = 0;
     cat.ops.forEach(function(op, oi){
-      (op.mats || []).forEach(function(m, mi){
-        total++;
-        if(PRE[matKey(cat.id, oi, mi)]) done++;
-      });
+      const mats = op.mats || [];
+      if(!mats.length) return;
+      total++;
+      mats.every(function(m, mi){ return !!PRE[matKey(cat.id, oi, mi)]; }) && done++;
     });
     const el = document.querySelector('.l1prep[data-cat="' + cat.id + '"]');
     if(!el) return;
@@ -1305,7 +1307,7 @@ function updateL1(){
       el.classList.remove('full');
       return;
     }
-    el.textContent = '已备 ' + done + '/' + total + (done === total ? ' · 齐全' : '');
+    el.textContent = '业务齐全 ' + done + '/' + total;
     el.classList.toggle('full', done === total);
   });
 }
@@ -1375,7 +1377,7 @@ function collectMissing(scope){
         const kd = MAT_KIND[m] || ['copy', ''];
         items.push({name:m, note:kd[1], kind:KIND_META[kd[0]].label});
       });
-      if(items.length) groups.push({cat:cat.title, op:op.name, items:items});
+      if(items.length) groups.push({cat:cat.title, op:op.name, items:items, matTotal:(op.mats || []).length});
     });
   });
   return groups;
@@ -1388,8 +1390,8 @@ function buildPrintSheet(scope){
 
   const cat = scope ? DATA.filter(function(c){ return c.id === scope; })[0] : null;
   const now = new Date();
-  const pad = function(n){ return n < 10 ? '0' + n : '' + n; };
   const today = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日';
+  const pad2 = function(n){ return n < 10 ? '0' + n : '' + n; };
 
   let html = '<div class="ps-head">' +
     '<div class="ps-title">' + (cat ? cat.title + ' · ' : '对公业务') + '材料缺件清单</div>' +
@@ -1399,14 +1401,18 @@ function buildPrintSheet(scope){
   html += '<div class="ps-meta">' +
     '<span>客户名称：<i class="fill"></i></span>' +
     '<span>办理业务：<i class="fill"></i></span>' +
-    '<span>待补材料：<b class="ps-count">' + total + '</b> 项</span>' +
+    '<span>涉及业务：<b class="ps-count">' + groups.length + '</b> 项</span>' +
     '<span>打印日期：' + today + '</span>' +
   '</div>';
 
   html += '<div class="ps-groups">';
-  groups.forEach(function(g){
+  groups.forEach(function(g, gi){
     html += '<div class="ps-group">' +
-      '<div class="ps-gt">' + g.op + '<small>' + g.cat + '</small></div>';
+      '<div class="ps-gt"><b>' + pad2(gi + 1) + '</b>' +
+        '<span class="ps-gn">' + g.op + '</span>' +
+        '<small>' + g.cat + '</small>' +
+        '<i class="ps-gc">缺 ' + g.items.length + ' / 共 ' + g.matTotal + ' 项</i>' +
+      '</div>';
     g.items.forEach(function(it){
       html += '<div class="ps-item">' +
         '<i class="ps-box"></i>' +
@@ -1420,12 +1426,12 @@ function buildPrintSheet(scope){
   });
   html += '</div>';
 
-  if(total <= 20){
+  if(total <= 20 && groups.length <= 3){
     html += '<div class="ps-extra"><b>厅堂补充说明：</b><i></i><i></i><i></i></div>';
   }
 
   html += '<div class="ps-sign"><span>厅堂经办：<i></i></span><span>客户确认：<i></i></span><span>联系电话：<i></i></span></div>';
-  html += '<div class="ps-foot">清单依据本行现行材料要求生成，具体以窗口核验为准；标注「原件＋复印」的材料可携带原件到厅堂现场复印。</div>';
+  html += '<div class="ps-foot">清单按业务分列，每项业务的材料单独核对；标注「原件＋复印」的材料可携带原件到厅堂现场复印。具体以窗口核验为准。</div>';
 
   printArea.innerHTML = html;
   return {total:total, groups:groups};
@@ -1434,7 +1440,7 @@ function buildPrintSheet(scope){
 function printMissing(scope){
   const res = buildPrintSheet(scope);
   if(!res.total){
-    toast(scope ? '本板块材料已全部备齐，无需打印' : '全部材料已备齐，无需打印');
+    toast(scope ? '本板块各项业务材料均已备齐，无需打印' : '各项业务材料均已备齐，无需打印');
     return;
   }
   window.print();
