@@ -1102,7 +1102,7 @@ let activeCat = null;
 
 function menuMeta(cat){
   var flow = cat.ops.filter(function(o){ return !!o.flow; }).length;
-  return '共 ' + cat.ops.length + ' 项业务 · 所需材料如下' + (flow ? ' · ' + flow + ' 项含流程演示' : '');
+  return '共 ' + cat.ops.length + ' 项业务 · 点选单项查看所需材料' + (flow ? ' · ' + flow + ' 项含流程演示' : '');
 }
 
 function openBubble(cat, cardEl){
@@ -1199,6 +1199,13 @@ document.addEventListener('keydown', function(e){
    ========================================================= */
 let focusCard = null;
 
+function focusMeta(card){
+  const mats = card.querySelectorAll('.mat');
+  const d = card.querySelectorAll('.mat.done').length;
+  const name = card.querySelector('h4') ? card.querySelector('h4').textContent : '';
+  return name + ' · 所需材料如下 · 已备 ' + d + '/' + mats.length;
+}
+
 function focusOp(card, anchor){
   if(focusCard === card){
     if(!anchor) blurOp();   /* 再次点卡片本身 = 退出；勾选材料时保持 */
@@ -1208,6 +1215,7 @@ function focusOp(card, anchor){
   focusCard = card;
   card.classList.add('is-focus');
   document.body.classList.add('focus-op');
+  bMeta.textContent = focusMeta(card);
 
   requestAnimationFrame(function(){
     const br = bodyEl.getBoundingClientRect();
@@ -1233,6 +1241,7 @@ function blurOp(){
   if(focusCard) focusCard.classList.remove('is-focus');
   focusCard = null;
   document.body.classList.remove('focus-op');
+  if(activeCat && viewFlow.classList.contains('hide')) bMeta.textContent = menuMeta(activeCat);
 }
 
 /* 点空白处（含其他业务区域）退出专项模式 */
@@ -1359,20 +1368,19 @@ function syncFoot(){
 }
 
 function renderLegend(cat){
-  const counts = {};
+  const has = {};
   cat.ops.forEach(function(op){
     (op.mats || []).forEach(function(m){
-      const k = (MAT_KIND[m] || ['copy'])[0];
-      counts[k] = (counts[k] || 0) + 1;
+      has[(MAT_KIND[m] || ['copy'])[0]] = true;   /* 只判断有没有，不统计数量 */
     });
   });
   let html = '';
   ['orig','copied','copy','seal','either'].forEach(function(k){
-    if(!counts[k]) return;
+    if(!has[k]) return;
     const km = KIND_META[k];
-    html += '<span class="lg ' + km.cls + '"><span class="dot"></span>' + km.label + ' <b>' + counts[k] + '</b></span>';
+    html += '<span class="lg ' + km.cls + '"><span class="dot"></span>' + km.label + '</span>';
   });
-  html += '<span class="legend-note">「原件＋复印」「复印件」类材料，带原件到厅堂即可现场复印；印章类按业务需要携带。窗口核验以行内最新要求为准。</span>';
+  html += '<span class="legend-note">「原件＋复印」「复印件」类材料，带原件到厅堂即可现场复印；印章类按业务需要携带。</span>';
   legendEl.innerHTML = html;
 }
 
@@ -1392,7 +1400,8 @@ function updateCounts(){
     }
     card.classList.toggle('all-done', d === mats.length);
   });
-  bMeta.textContent = menuMeta(activeCat) + (isPre() ? ' · 每项业务材料单独核对' : '');
+  bMeta.textContent = (document.body.classList.contains('focus-op') && focusCard)
+    ? focusMeta(focusCard) : menuMeta(activeCat);
   const ready = gridL2.querySelectorAll('.op.all-done').length;
   missingEmpty.classList.toggle('show',
     document.body.classList.contains('only-missing') && cards.length > 0 && ready === cards.length);
