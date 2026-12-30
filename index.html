@@ -496,12 +496,11 @@
   .op.all-done .prep{color:#0d7a5f}
 
   body.only-missing .mat.done{display:none}
-  body.only-missing .op.all-done{display:none}
-  .missing-empty{display:none;border:1px dashed var(--line-2);border-radius:18px;background:var(--blue-mist);
-    padding:34px 20px;text-align:center}
-  .missing-empty b{display:block;font-size:14px;color:var(--ink)}
-  .missing-empty span{display:block;margin-top:8px;font-size:12px;color:var(--ink-3)}
-  body.only-missing .missing-empty.show{display:block}
+  /* 只看缺件：已备齐的业务保留卡片，只收起已勾选的条目 */
+  body.only-missing .op.all-done .mats{display:none}
+  body.only-missing .op.all-done .op-done-note{display:block}
+  .op-done-note{display:none;margin-top:10px;padding:11px 13px;border-radius:11px;
+    background:#f0faf6;border:1px solid #c3e6d8;color:#0d7a5f;font-size:12.5px;line-height:1.6}
 
   /* ===== 底部预审状态条 ===== */
   .foot-check{display:flex;align-items:center;gap:16px;flex-wrap:wrap;width:100%}
@@ -517,7 +516,6 @@
   .home-actions{display:none;margin-top:16px}
   body.precheck .home-actions{display:block}
   .print-btn{padding:10px 18px}
-  .print-area{display:none}
   .toast{
     position:fixed;left:50%;bottom:36px;transform:translate(-50%,14px);z-index:120;
     background:rgba(18,42,75,.92);color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;
@@ -526,43 +524,6 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  @media print{
-    @page{size:A4 portrait;margin:13mm 11mm}
-    html,body{background:#fff!important;height:auto!important;overflow:visible!important}
-    body.is-locked{overflow:visible!important}
-    .topbar,.wrap,.overlay,.lightbox,.toast{display:none!important}
-    .print-area{display:block!important;color:#122a4b;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;
-      border-bottom:2px solid #1c5fb8;padding-bottom:2.4mm;margin-bottom:3mm}
-    .ps-title{font-size:19pt;font-weight:700;letter-spacing:1px;line-height:1.2}
-    .ps-sub{font-size:8pt;color:#6b86a6;letter-spacing:.5px;text-align:right;line-height:1.5}
-    .ps-meta{display:flex;flex-wrap:wrap;gap:2.4mm 7mm;font-size:8.4pt;color:#3c5a80;margin-bottom:3.2mm}
-    .ps-meta .fill{display:inline-block;min-width:36mm;border-bottom:1px solid #9fb3c9;margin-left:2mm}
-    .ps-count{font-weight:700;color:#1c5fb8}
-    .ps-groups{column-count:2;column-gap:8mm}
-    .ps-group{break-inside:avoid;page-break-inside:avoid;margin-bottom:2.1mm;
-      border:1px solid #dbe8f6;border-radius:1.5mm;padding:1.8mm 2.4mm 1.3mm}
-    .ps-gt{display:flex;align-items:baseline;gap:1.6mm;font-size:8.6pt;font-weight:700;color:#1c5fb8;
-      margin-bottom:1.2mm;border-left:2.5px solid #2f7fe0;padding-left:2.2mm;line-height:1.4}
-    .ps-gt b{font-size:7pt;color:#93b2d6;font-weight:700;letter-spacing:.3px}
-    .ps-gn{flex:1;min-width:0}
-    .ps-gc{font-style:normal;font-weight:400;font-size:6.8pt;color:#b4732a;white-space:nowrap}
-    .ps-gt small{display:inline;font-weight:400;color:#7f97b2;font-size:6.8pt;letter-spacing:.3px;white-space:nowrap}
-    .ps-item{display:flex;gap:2mm;font-size:8.4pt;line-height:1.32;margin-bottom:1mm;align-items:flex-start}
-    .ps-box{flex:0 0 auto;width:2.8mm;height:2.8mm;border:1px solid #7d93ab;margin-top:1.1mm}
-    .ps-txt{flex:1;min-width:0}
-    .ps-note{display:block;font-size:6.8pt;color:#9aafc6;line-height:1.35}
-    .ps-kind{flex:0 0 auto;font-size:7pt;color:#5a7391;border:1px solid #dde7f2;border-radius:2px;
-      padding:0 1.2mm;line-height:1.6;white-space:nowrap;margin-top:.3mm}
-    .ps-extra{margin-top:4mm;border:1px solid #dbe7f4;padding:2.6mm 3mm 1mm;font-size:8.2pt;color:#5a7391}
-    .ps-extra b{font-weight:700;color:#3c5a80;display:block;margin-bottom:1mm}
-    .ps-extra i{display:block;border-bottom:1px dotted #c9dcf2;height:6.5mm}
-    .ps-sign{display:flex;gap:6mm;margin-top:2.6mm;padding-top:2.6mm;border-top:1px dashed #c9dcf2;
-      font-size:9pt;color:#3c5a80}
-    .ps-sign span{flex:1}
-    .ps-sign i{display:inline-block;min-width:30mm;border-bottom:1px solid #9fb3c9;margin-left:2mm}
-    .ps-foot{margin-top:2.5mm;font-size:6.8pt;color:#9aafc6;text-align:center;line-height:1.6}
-  }
   @media (max-width:920px){
     h1{font-size:32px;letter-spacing:-.3px}
     .sub{font-size:14px;max-width:none}
@@ -692,8 +653,8 @@
     </p>
     <div class="home-actions">
       <button class="btn print-btn" id="btnPrintAll" type="button">
-        <svg viewBox="0 0 24 24"><path d="M6 9V4h12v5M6 18H4v-6h16v6h-2M8 14h8v6H8z"/></svg>
-        打印全部缺件清单
+        <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+        下载全部缺件清单 PDF
       </button>
     </div>
     <div class="stats">
@@ -737,10 +698,6 @@
       <div class="view" id="viewMenu">
         <div class="legend" id="legend"></div>
         <div class="grid-l2" id="gridL2"></div>
-        <div class="missing-empty" id="missingEmpty">
-          <b>本板块材料已全部核对完毕</b>
-          <span>点击「显示全部」可查看完整清单</span>
-        </div>
       </div>
 
       <!-- 视图：便利贴流程 -->
@@ -776,9 +733,9 @@
       <div class="foot-check hide" id="footCheck">
         <span class="foot-hint">每项业务单独核对</span>
         <button class="btn" id="btnOnlyMiss" type="button">只看缺件</button>
-        <button class="btn" id="btnPrintMiss" type="button" title="打印本板块的缺件清单">
-          <svg viewBox="0 0 24 24"><path d="M6 9V4h12v5M6 18H4v-6h16v6h-2M8 14h8v6H8z"/></svg>
-          打印清单
+        <button class="btn" id="btnPrintMiss" type="button" title="下载本板块缺件清单 PDF">
+          <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+          下载清单
         </button>
         <button class="btn" id="btnResetCheck" type="button">清空</button>
       </div>
@@ -786,8 +743,6 @@
   </div>
 </div>
 
-<!-- ===== 打印区（仅打印可见） ===== -->
-<div class="print-area" id="printArea"></div>
 <div class="toast" id="toast"></div>
 
 <!-- ===== 图片放大 ===== -->
@@ -1288,6 +1243,10 @@ function renderMenu(cat){
       html += '</div>';
     }
 
+    if(op.mats && op.mats.length){
+      html += '<div class="op-done-note">本项材料已全部备齐</div>';
+    }
+
     if(op.tip){
       html += '<div class="tip"><b>提示</b><span>' + op.tip + '</span></div>';
     }
@@ -1354,7 +1313,6 @@ const legendEl = document.getElementById('legend');
 
 const btnOnlyMiss = document.getElementById('btnOnlyMiss');
 const btnResetCheck = document.getElementById('btnResetCheck');
-const missingEmpty = document.getElementById('missingEmpty');
 
 function syncFoot(){
   const foot = document.getElementById('bubbleFoot');
@@ -1402,9 +1360,6 @@ function updateCounts(){
   });
   bMeta.textContent = (document.body.classList.contains('focus-op') && focusCard)
     ? focusMeta(focusCard) : menuMeta(activeCat);
-  const ready = gridL2.querySelectorAll('.op.all-done').length;
-  missingEmpty.classList.toggle('show',
-    document.body.classList.contains('only-missing') && cards.length > 0 && ready === cards.length);
 }
 
 function updateL1(){
@@ -1475,9 +1430,8 @@ btnOnlyMiss.addEventListener('click', function(){
 });
 
 /* =========================================================
-   缺件清单打印（A4）
+   缺件清单：生成为 A4 PDF 下载
    ========================================================= */
-const printArea = document.getElementById('printArea');
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 
@@ -1485,7 +1439,7 @@ function toast(msg){
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
 }
 
 function collectMissing(scope){
@@ -1505,74 +1459,334 @@ function collectMissing(scope){
   return groups;
 }
 
-function buildPrintSheet(scope){
-  const groups = collectMissing(scope);
-  const total = groups.reduce(function(n, g){ return n + g.items.length; }, 0);
-  if(!total) return {total:0, groups:groups};
+/* ---------- A4 画布排版（300dpi） ---------- */
+const SHEET_FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif';
+const DPI = 300, MMU = DPI / 25.4;
+const PAGE_W = 210 * MMU, PAGE_H = 297 * MMU;
 
-  const cat = scope ? DATA.filter(function(c){ return c.id === scope; })[0] : null;
-  const now = new Date();
-  const today = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日';
-  const pad2 = function(n){ return n < 10 ? '0' + n : '' + n; };
+function p2px(pt){ return pt * DPI / 72; }
 
-  let html = '<div class="ps-head">' +
-    '<div class="ps-title">' + (cat ? cat.title + ' · ' : '对公业务') + '材料缺件清单</div>' +
-    '<div class="ps-sub">客户联 · 请按清单补齐材料后再回厅堂办理<br />材料齐后可免排队直接到对公窗口</div>' +
-  '</div>';
-
-  html += '<div class="ps-meta">' +
-    '<span>客户名称：<i class="fill"></i></span>' +
-    '<span>办理业务：<i class="fill"></i></span>' +
-    '<span>涉及业务：<b class="ps-count">' + groups.length + '</b> 项</span>' +
-    '<span>打印日期：' + today + '</span>' +
-  '</div>';
-
-  html += '<div class="ps-groups">';
-  groups.forEach(function(g, gi){
-    html += '<div class="ps-group">' +
-      '<div class="ps-gt"><b>' + pad2(gi + 1) + '</b>' +
-        '<span class="ps-gn">' + g.op + '</span>' +
-        '<small>' + g.cat + '</small>' +
-        '<i class="ps-gc">缺 ' + g.items.length + ' / 共 ' + g.matTotal + ' 项</i>' +
-      '</div>';
-    g.items.forEach(function(it){
-      html += '<div class="ps-item">' +
-        '<i class="ps-box"></i>' +
-        '<span class="ps-txt">' + it.name +
-          (it.note ? '<span class="ps-note">' + it.note + '</span>' : '') +
-        '</span>' +
-        '<em class="ps-kind">' + it.kind + '</em>' +
-      '</div>';
-    });
-    html += '</div>';
-  });
-  html += '</div>';
-
-  if(total <= 20 && groups.length <= 3){
-    html += '<div class="ps-extra"><b>厅堂补充说明：</b><i></i><i></i><i></i></div>';
-  }
-
-  html += '<div class="ps-sign"><span>厅堂经办：<i></i></span><span>客户确认：<i></i></span><span>联系电话：<i></i></span></div>';
-  html += '<div class="ps-foot">清单按业务分列，每项业务的材料单独核对；标注「原件＋复印」的材料可携带原件到厅堂现场复印。具体以窗口核验为准。</div>';
-
-  printArea.innerHTML = html;
-  return {total:total, groups:groups};
+function rr(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
 }
 
-function printMissing(scope){
-  const res = buildPrintSheet(scope);
-  if(!res.total){
-    toast(scope ? '本板块各项业务材料均已备齐，无需打印' : '各项业务材料均已备齐，无需打印');
+const TAIL_PUNC = '）)】」』，。、；：！？…%,.;:!?';
+function wrapText(ctx, text, maxW, firstW){
+  const chars = Array.from(text), lines = [];
+  let cur = '', limit = firstW || maxW;
+  for(let i = 0; i < chars.length; i++){
+    const t = cur + chars[i];
+    if(ctx.measureText(t).width > limit && cur){ lines.push(cur); cur = chars[i]; limit = maxW; }
+    else cur = t;
+  }
+  if(cur) lines.push(cur);
+  /* 行首不出现收尾标点：把它拉回上一行 */
+  for(let i = 1; i < lines.length; i++){
+    while(lines[i].length && TAIL_PUNC.indexOf(lines[i][0]) > -1){
+      lines[i - 1] += lines[i][0];
+      lines[i] = lines[i].slice(1);
+    }
+  }
+  /* 末行只剩一个字时并回上一行，避免“孤字” */
+  if(lines.length > 1 && lines[lines.length - 1].length <= 1){
+    lines[lines.length - 2] += lines[lines.length - 1];
+    lines.pop();
+  }
+  return lines.filter(function(l){ return l.length; });
+}
+
+function pad2n(n){ return n < 10 ? '0' + n : '' + n; }
+
+function sheetDate(){
+  const d = new Date();
+  return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+function drawSheet(groups, scope, k){
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(PAGE_W);
+  cv.height = Math.round(PAGE_H);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.textBaseline = 'top';
+
+  const M = 11 * MMU, right = PAGE_W - M;
+  const f = function(pt){ return Math.max(9, Math.round(pt * k * DPI / 72)); };
+  const fs = { title:19*k, sub:8*k, meta:8.4*k, gt:8.5*k, gts:6.7*k, item:8.2*k, note:6.7*k, badge:6.4*k, gc:6.5*k, sig:8.2*k, foot:6.6*k };
+
+  const cat = scope ? DATA.filter(function(c){ return c.id === scope; })[0] : null;
+  const title = (cat ? cat.title + ' · ' : '对公业务') + '材料缺件清单';
+
+  let y = 12 * MMU;
+  ctx.font = '700 ' + f(fs.title) + 'px ' + SHEET_FONT;
+  ctx.fillStyle = '#122a4b';
+  ctx.fillText(title, M, y);
+  const titleH = p2px(fs.title) * 1.12;
+
+  ctx.font = f(fs.sub) + 'px ' + SHEET_FONT;
+  ctx.fillStyle = '#6b86a6';
+  ctx.textAlign = 'right';
+  ctx.fillText('客户联 · 请按清单补齐材料后再回厅堂办理', right, y + 0.8 * MMU);
+  ctx.fillText('材料齐后可免排队直接到对公窗口', right, y + 0.8 * MMU + p2px(fs.sub) * 1.62);
+  ctx.textAlign = 'left';
+
+  y += titleH + 2.6 * MMU;
+  ctx.strokeStyle = '#1c5fb8'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(right, y); ctx.stroke();
+  y += 4.2 * MMU;
+
+  /* 表头：客户 / 业务 / 涉及业务数 / 日期 */
+  ctx.font = f(fs.meta) + 'px ' + SHEET_FONT;
+  const metaLH = p2px(fs.meta) * 1.45;
+  const metaTop = y;
+  let mx = M;
+  function metaSeg(text, fillW){
+    const w = ctx.measureText(text).width;
+    if(mx + w + (fillW || 0) > right && mx > M){ mx = M; y += metaLH; }
+    ctx.fillStyle = '#3c5a80';
+    ctx.fillText(text, mx, y);
+    mx += w;
+    if(fillW){
+      const ux = mx + 2 * MMU;
+      ctx.strokeStyle = '#9fb3c9'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ux, y + p2px(fs.meta) * 1.02);
+      ctx.lineTo(ux + fillW, y + p2px(fs.meta) * 1.02);
+      ctx.stroke();
+      mx = ux + fillW + 7 * MMU;
+    } else {
+      mx += 9 * MMU;
+    }
+  }
+  metaSeg('客户名称：', 33 * MMU);
+  metaSeg('办理业务：', 29 * MMU);
+  metaSeg('涉及业务：' + groups.length + ' 项');
+  metaSeg('打印日期：' + sheetDate());
+
+  const startY = metaTop + metaLH + 3.4 * MMU;
+  const bottom = PAGE_H - 30 * MMU;
+
+  /* 两栏排版 */
+  const gap = 6 * MMU;
+  const colW = (right - M - gap) / 2;
+  const padX = 2.4 * MMU, padY = 1.9 * MMU;
+  const innerW = colW - padX * 2;
+
+  const plan = groups.map(function(g, gi){
+    const headH = p2px(fs.gt) * 1.5;
+    const items = g.items.map(function(it){
+      ctx.font = f(fs.badge) + 'px ' + SHEET_FONT;
+      const badgeW = ctx.measureText(it.kind).width + 3 * MMU;
+      const indent = 2.8 * MMU + 2.2 * MMU;
+      ctx.font = f(fs.item) + 'px ' + SHEET_FONT;
+      const lines = wrapText(ctx, it.name, innerW - indent,
+                             innerW - indent - badgeW - 2.6 * MMU);
+      ctx.font = f(fs.note) + 'px ' + SHEET_FONT;
+      const nlines = it.note ? wrapText(ctx, it.note, innerW - indent) : [];
+      const lineH = p2px(fs.item) * 1.4;
+      const noteH = p2px(fs.note) * 1.32;
+      const h = Math.max(1, lines.length) * lineH + nlines.length * noteH + 1.3 * MMU;
+      return { it:it, lines:lines, nlines:nlines, badgeW:badgeW, h:h, lineH:lineH, noteH:noteH };
+    });
+    const h = padY * 2 + headH + 1.1 * MMU + items.reduce(function(s, it){ return s + it.h; }, 0);
+    return { g:g, gi:gi, items:items, h:h, headH:headH };
+  });
+
+  const colY = [startY, startY];
+  let c = 0, overflow = false;
+  plan.forEach(function(pb){
+    if(colY[c] + pb.h > bottom){
+      if(c < 1) c = 1;
+      else overflow = true;
+    }
+    pb.x = M + c * (colW + gap);
+    pb.y = colY[c];
+    colY[c] += pb.h + 2.1 * MMU;
+  });
+
+  plan.forEach(function(pb){
+    const x0 = pb.x, y0 = pb.y, w = colW;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#dbe8f6';
+    ctx.lineWidth = 1.6;
+    rr(ctx, x0, y0, w, pb.h, 1.4 * MMU);
+    ctx.fill(); ctx.stroke();
+
+    const hx0 = x0 + padX, hy = y0 + padY;
+    ctx.fillStyle = '#2f7fe0';
+    ctx.fillRect(hx0, hy + p2px(fs.gt) * 0.12, 2.4, p2px(fs.gt) * 1.12);
+
+    let hx = hx0 + 2.4 + 2 * MMU;
+    ctx.font = '700 ' + f(fs.gts) + 'px ' + SHEET_FONT;
+    ctx.fillStyle = '#93b2d6';
+    const numTxt = pad2n(pb.gi + 1);
+    ctx.fillText(numTxt, hx, hy + p2px(fs.gt) * 0.16);
+    hx += ctx.measureText(numTxt).width + 1.6 * MMU;
+
+    ctx.font = '700 ' + f(fs.gt) + 'px ' + SHEET_FONT;
+    ctx.fillStyle = '#1c5fb8';
+    ctx.fillText(pb.g.op, hx, hy);
+    hx += ctx.measureText(pb.g.op).width + 1.6 * MMU;
+
+    ctx.font = f(fs.gts) + 'px ' + SHEET_FONT;
+    ctx.fillStyle = '#7f97b2';
+    ctx.fillText(pb.g.cat, hx, hy + p2px(fs.gt) * 0.22);
+
+    ctx.font = f(fs.gc) + 'px ' + SHEET_FONT;
+    ctx.fillStyle = '#b4732a';
+    ctx.textAlign = 'right';
+    ctx.fillText('缺 ' + pb.g.items.length + ' / 共 ' + pb.g.matTotal + ' 项', x0 + w - padX, hy + p2px(fs.gt) * 0.24);
+    ctx.textAlign = 'left';
+
+    let iy = y0 + padY + pb.headH + 1.1 * MMU;
+    pb.items.forEach(function(it){
+      const bs = 2.8 * MMU;
+      const bx = x0 + padX;
+      ctx.strokeStyle = '#7d93ab'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(bx, iy + p2px(fs.item) * 0.2, bs, bs);
+
+      const tx = bx + bs + 2.2 * MMU;
+      ctx.font = f(fs.item) + 'px ' + SHEET_FONT;
+      ctx.fillStyle = '#20364f';
+      it.lines.forEach(function(ln, li){
+        ctx.fillText(ln, tx, iy + li * it.lineH + p2px(fs.item) * 0.08);
+      });
+
+      const bh = p2px(fs.badge) * 1.85;
+      const bx2 = x0 + w - padX - it.badgeW;
+      ctx.strokeStyle = '#dde7f2'; ctx.lineWidth = 1.2; ctx.fillStyle = '#fbfdff';
+      rr(ctx, bx2, iy, it.badgeW, bh, 1.2 * MMU);
+      ctx.fill(); ctx.stroke();
+      ctx.font = f(fs.badge) + 'px ' + SHEET_FONT;
+      ctx.fillStyle = '#5a7391'; ctx.textAlign = 'center';
+      ctx.fillText(it.it.kind, bx2 + it.badgeW / 2, iy + (bh - p2px(fs.badge)) / 2);
+      ctx.textAlign = 'left';
+
+      if(it.nlines.length){
+        ctx.font = f(fs.note) + 'px ' + SHEET_FONT;
+        ctx.fillStyle = '#9aafc6';
+        const ny = iy + it.lines.length * it.lineH + 0.25 * MMU;
+        it.nlines.forEach(function(ln, li){ ctx.fillText(ln, tx, ny + li * it.noteH); });
+      }
+      iy += it.h;
+    });
+  });
+
+  /* 落款 */
+  const fy = PAGE_H - 25 * MMU;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#c9dcf2'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(M, fy); ctx.lineTo(right, fy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.font = f(fs.sig) + 'px ' + SHEET_FONT;
+  const segW = (right - M) / 3;
+  ['厅堂经办：', '客户确认：', '联系电话：'].forEach(function(t, i){
+    const sx = M + i * segW;
+    ctx.fillStyle = '#3c5a80';
+    ctx.fillText(t, sx, fy + 2.6 * MMU);
+    const tw = ctx.measureText(t).width;
+    ctx.strokeStyle = '#9fb3c9'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx + tw + 1.5 * MMU, fy + 2.6 * MMU + p2px(fs.sig) * 1.0);
+    ctx.lineTo(sx + segW - 9 * MMU, fy + 2.6 * MMU + p2px(fs.sig) * 1.0);
+    ctx.stroke();
+  });
+
+  ctx.font = f(fs.foot) + 'px ' + SHEET_FONT;
+  ctx.fillStyle = '#9aafc6';
+  ctx.textAlign = 'center';
+  ctx.fillText('清单按业务分列，每项业务的材料单独核对；标注「原件＋复印」的材料可携带原件到厅堂现场复印。具体以窗口核验为准。',
+               PAGE_W / 2, PAGE_H - 13 * MMU);
+  ctx.textAlign = 'left';
+
+  return { canvas:cv, overflow:overflow };
+}
+
+function renderSheet(groups, scope){
+  let k = 1, res = drawSheet(groups, scope, 1);
+  for(let i = 0; i < 8 && res.overflow; i++){
+    k -= 0.055;
+    res = drawSheet(groups, scope, k);
+  }
+  return res.canvas;
+}
+
+/* ---------- 极简 PDF：单页 + JPEG 图像 ---------- */
+function jpegToPdf(jpeg, w, h){
+  const enc = new TextEncoder();
+  const parts = [];
+  let len = 0;
+  const pushBytes = function(u8){ parts.push(u8); len += u8.length; };
+  const pushStr = function(t){ pushBytes(enc.encode(t)); };
+  const off = {};
+
+  pushStr('%PDF-1.4\n');
+  off[1] = len; pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  off[2] = len; pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  off[3] = len; pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89]' +
+    ' /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+  off[4] = len;
+  pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+  pushBytes(jpeg);
+  pushStr('\nendstream\nendobj\n');
+
+  const content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n';
+  off[5] = len;
+  pushStr('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+
+  const xref = len;
+  let table = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i = 1; i <= 5; i++) table += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+  pushStr(table);
+  pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+
+  return new Blob(parts, { type:'application/pdf' });
+}
+
+function downloadMissing(scope){
+  const groups = collectMissing(scope);
+  if(!groups.length){
+    toast(scope ? '本板块各项业务材料均已备齐，无需下载' : '各项业务材料均已备齐，无需下载');
     return;
   }
-  window.print();
+  toast('正在生成 A4 清单…');
+  const cv = renderSheet(groups, scope);
+  cv.toBlob(function(blob){
+    if(!blob){ toast('生成失败，请重试或换用新版浏览器'); return; }
+    const fr = new FileReader();
+    fr.onload = function(){
+      const bytes = new Uint8Array(fr.result);
+      const pdf = jpegToPdf(bytes, cv.width, cv.height);
+      const d = new Date();
+      const stamp = d.getFullYear() + pad2n(d.getMonth() + 1) + pad2n(d.getDate());
+      const url = URL.createObjectURL(pdf);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '材料缺件清单_' + stamp + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+      toast('已生成 A4 清单 PDF，可在「下载」或预览页保存');
+    };
+    fr.readAsArrayBuffer(blob);
+  }, 'image/jpeg', 0.94);
 }
 
 document.getElementById('btnPrintMiss').addEventListener('click', function(){
-  printMissing(activeCat ? activeCat.id : null);
+  downloadMissing(activeCat ? activeCat.id : null);
 });
 document.getElementById('btnPrintAll').addEventListener('click', function(){
-  printMissing(null);
+  downloadMissing(null);
 });
 
 btnResetCheck.addEventListener('click', function(){
