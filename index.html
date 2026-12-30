@@ -146,11 +146,6 @@
     font-size:12.5px;color:var(--blue-deep);font-weight:500;
   }
   .card-l1 .foot .n{color:var(--ink-3);font-weight:400}
-  .card-l1 .foot .l1prep{display:none;font-size:11.5px;color:var(--blue-deep);font-weight:500;white-space:nowrap}
-  .card-l1 .foot .l1prep.full{color:#0d7a5f}
-  .card-l1 .foot .l1prep.static{color:var(--ink-3);font-weight:400}
-  body.precheck .card-l1 .foot .l1prep{display:inline}
-  body.precheck .card-l1 .foot .n{display:none}
   .card-l1 .arrow{transition:transform .3s}
   .card-l1:hover .arrow{transform:translateX(4px)}
 
@@ -204,6 +199,49 @@
 
   /* 业务材料卡片 */
   .grid-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+
+  /* ===== 二级菜单：业务目录 + 点击展开 ===== */
+  .dir{display:flex;flex-direction:column;gap:10px}
+  .dir-item{
+    border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;
+    transition:border-color .26s, box-shadow .26s, background .26s;
+  }
+  .dir-item:hover{border-color:#cfe3fa}
+  .dir-item.open{border-color:#bcd9f8;box-shadow:0 24px 46px -34px rgba(17,58,116,.55)}
+  .dir-head{
+    width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;
+    background:none;border:0;cursor:pointer;font-family:var(--font);text-align:left;
+    transition:background .2s;
+  }
+  .dir-head:hover{background:#f7fbff}
+  .dir-no{
+    flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:var(--blue-soft);color:var(--blue-deep);
+    font-size:12px;font-weight:700;display:grid;place-items:center;
+  }
+  .dir-name{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.1px;line-height:1.45}
+  .dir-cnt{flex:0 0 auto;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+  .dir-head .prep{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-3)}
+  .dir-chev{
+    flex:0 0 auto;width:16px;height:16px;stroke:#93aecb;fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;transition:transform .28s ease;
+  }
+  .dir-item.open .dir-chev{transform:rotate(180deg)}
+  .dir-panel{height:0;overflow:hidden;transition:height .32s cubic-bezier(.3,.8,.3,1)}
+  .dir-panel>.op{
+    min-height:0;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,#f8fbff,#fff);
+    border-top:1px solid #edf4fd;padding:14px 16px 16px;animation:none;
+  }
+  .dir-panel>.op:hover{box-shadow:none;border-color:transparent}
+  .dir-panel>.op .mats{margin-top:0}
+  .dir-item.all-done{border-color:#c3e6d8}
+  .dir-item.all-done .dir-no{background:#e7f8f2;color:#0d7a5f}
+  .dir-item.all-done .dir-head .prep{color:#0d7a5f}
+  .dir-head .opn{font-style:normal;font-variant-numeric:tabular-nums;color:#5a7391;min-width:30px;text-align:right}
+  .dir-item.all-done .dir-head .opn{color:#0d7a5f;font-weight:600}
+  .dir-item.all-done .dir-head .opbar{background:#dcf3e9}
+  .dir-item.all-done .dir-head .opbar b{background:linear-gradient(90deg,#3ec79a,#0d7a5f)}
+  .dir-empty{padding:18px;border:1px dashed var(--line-2);border-radius:14px;background:#fbfdff;
+    font-size:12.5px;color:var(--ink-3);line-height:1.7}
   .op{
     border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#fff,#fcfdff);
     padding:20px 21px 18px;display:flex;flex-direction:column;gap:0;
@@ -596,6 +634,11 @@
     .bubble-body{padding:16px 16px 24px}
     .op{padding:18px 16px 15px;border-radius:16px}
     .grid-l2{grid-template-columns:1fr;gap:12px}
+    .dir{gap:8px}
+    .dir-head{padding:14px 14px;gap:10px;min-height:56px}
+    .dir-name{font-size:15px}
+    .dir-cnt{display:none}
+    .dir-panel>.op{padding:12px 14px 14px}
     .note{padding:20px 18px}
     .note-body{grid-template-columns:1fr;gap:14px;align-items:start}
     .note-head h5{font-size:15px}
@@ -755,7 +798,7 @@
       <!-- 视图：业务材料 -->
       <div class="view" id="viewMenu">
         <div class="legend" id="legend"></div>
-        <div class="grid-l2" id="gridL2"></div>
+        <div class="dir" id="gridL2"></div>
       </div>
 
       <!-- 视图：便利贴流程 -->
@@ -846,11 +889,11 @@ const SHOTS = {
    材料类型：原件 / 可现场复印 / 复印件 / 印章
    ========================================================= */
 const KIND_META = {
-  orig:     {label:'必须原件',  cls:'k-orig',   desc:'必须携带原件，现场核验后留存或复印'},
+  orig:     {label:'原件',      cls:'k-orig',   desc:'携带原件，现场核验后留存或复印'},
   copied:   {label:'原件＋复印', cls:'k-copied', desc:'带原件到厅堂，复印件可现场打印'},
   copy:     {label:'复印件',    cls:'k-copy',   desc:'提供复印件即可；带原件也可现场复印'},
   seal:     {label:'需带印章',  cls:'k-seal',   desc:'需携带对应印章或预留印鉴现场加盖'},
-  either:   {label:'原件/复印件', cls:'k-either', desc:'原件或复印件均可，视客户实际情况'}
+  either:   {label:'原件或复印件', cls:'k-either', desc:'原件或复印件均可，视客户实际情况'}
 };
 
 const MAT_KIND = {
@@ -1206,7 +1249,6 @@ DATA.forEach(function(cat, ci){
     '<p>' + cat.desc + '</p>' +
     '<div class="foot">' +
       '<span class="n">' + opCount + (cat.noFocus ? ' 项业务' : ' 项业务材料') + (flowCount ? ' · ' + flowCount + ' 项流程演示' : '') + '</span>' +
-      '<span class="l1prep" data-cat="' + cat.id + '"></span>' +
       '<span class="arrow">→</span>' +
     '</div>';
   el.addEventListener('click', function(){ openBubble(cat, el); });
@@ -1231,9 +1273,9 @@ let activeCat = null;
 function menuMeta(cat){
   var flow = cat.ops.filter(function(o){ return !!o.flow; }).length;
   if(cat.noFocus){
-    return '共 ' + cat.ops.length + ' 项业务' + (flow ? ' · ' + flow + ' 项流程演示' : '') + ' · 点卡片直接看分步流程';
+    return '共 ' + cat.ops.length + ' 项业务' + (flow ? ' · ' + flow + ' 项流程演示' : '') + ' · 点业务名称展开各环节';
   }
-  return '共 ' + cat.ops.length + ' 项业务 · 点选单项查看所需材料' + (flow ? ' · ' + flow + ' 项含流程演示' : '');
+  return '共 ' + cat.ops.length + ' 项业务 · 点业务名称展开所需材料' + (flow ? ' · ' + flow + ' 项含流程演示' : '');
 }
 
 function openBubble(cat, cardEl){
@@ -1390,83 +1432,131 @@ document.addEventListener('click', function(e){
 /* =========================================================
    业务材料渲染
    ========================================================= */
+let openItem = null;
+
 function renderMenu(cat){
   blurOp();
   gridL2.innerHTML = '';
+  openItem = null;
+
+  if(!cat.ops.length){
+    gridL2.innerHTML = '<div class="dir-empty">该板块暂未录入业务。</div>';
+    return;
+  }
+
   cat.ops.forEach(function(op, i){
-    const card = document.createElement('div');
-    card.className = 'op';
-    card.style.animationDelay = (i * 0.04) + 's';
+    const mats = op.mats || [];
+    const item = document.createElement('div');
+    item.className = 'dir-item';
+    item.dataset.oi = i;
+    item.style.animationDelay = (i * 0.03) + 's';
 
-    let html = '<div class="op-top">' +
-      '<div class="op-num">' + String(i + 1).padStart(2,'0') + '</div>' +
-      '<h4>' + op.name + '</h4>' +
-      (op.flow ? '<span class="tag-flow">流程演示</span>' : '') +
+    const metaTxt = mats.length
+      ? mats.length + ' 项材料'
+      : (op.flow ? op.flow.steps.length + ' 个环节' : '材料待录入');
+
+    let head = '<button class="dir-head" type="button" aria-expanded="false">' +
+      '<span class="dir-no">' + String(i + 1).padStart(2,'0') + '</span>' +
+      '<span class="dir-name">' + op.name + '</span>' +
+      (op.flow ? '<span class="tag-flow">流程</span>' : '') +
       (!op.flow && op.pending ? '<span class="tag-wait">待补充</span>' : '') +
-      (cat.noFocus ? '' : '<span class="focus-flag">专项模式 · 点空白退出</span>') +
-      '</div>';
+      '<span class="dir-cnt">' + metaTxt + '</span>' +
+      (mats.length ? '<span class="prep"><i class="opbar"><b></b></i><em class="opn">0/' + mats.length + '</em></span>' : '') +
+      '<svg class="dir-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>';
 
-    if(op.mats && op.mats.length){
-      html += '<div class="mats">';
-      op.mats.forEach(function(m, mi){
+    let inner = '';
+
+    if(mats.length){
+      inner += '<div class="mats">';
+      mats.forEach(function(m, mi){
         const kd = MAT_KIND[m] || ['copy', ''];
         const km = KIND_META[kd[0]];
         const done = PRE[matKey(cat.id, i, mi)] ? ' done' : '';
-        html += '<div class="mat' + done + '" data-k="' + matKey(cat.id, i, mi) + '" title="' + km.desc + '">' +
+        inner += '<div class="mat' + done + '" data-k="' + matKey(cat.id, i, mi) + '" title="' + km.desc + '">' +
           '<i></i>' +
           '<span class="txt"><span class="m">' + m + '</span>' +
           (kd[1] ? '<span class="mnote">' + kd[1] + '</span>' : '') + '</span>' +
           '<em class="kbadge ' + km.cls + '">' + km.label + '</em>' +
         '</div>';
       });
-      html += '</div>';
-    }
-
-    if(op.mats && op.mats.length){
-      html += '<div class="op-done-note">本项材料已全部备齐</div>';
+      inner += '</div>';
+      inner += '<div class="op-done-note">本项材料已全部备齐</div>';
     }
 
     if(op.tip){
-      html += '<div class="tip"><b>提示</b><span>' + op.tip + '</span></div>';
+      inner += '<div class="tip"><b>提示</b><span>' + op.tip + '</span></div>';
     }
 
     if(op.flow){
-      html += '<div class="mini-flow">';
+      inner += '<div class="mini-flow">';
       op.flow.steps.forEach(function(st, k){
-        html += '<div class="row"><span>' + (k + 1) + '</span><b>' + st.title + '</b>' +
-                '<i class="' + (st.role === 'checker' ? 'c' : 'm') + '">' + st.roleText + '</i></div>';
+        inner += '<div class="row"><span>' + (k + 1) + '</span><b>' + st.title + '</b>' +
+                 '<i class="' + (st.role === 'checker' ? 'c' : 'm') + '">' + st.roleText + '</i></div>';
       });
-      html += '</div>';
+      inner += '</div>';
+      inner += '<div class="op-foot"><span class="cnt">' + op.flow.steps.length + ' 个环节 · 含经办 / 授权分工与界面示意</span>' +
+               '<button class="btn-flow" type="button">查看分步流程' +
+               '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>';
     }
 
     if(!op.flow && op.pending){
-      html += '<div class="wait-note">' + op.pending + '</div>';
+      inner += '<div class="wait-note">' + op.pending + '</div>';
     }
 
-    html += '<div class="op-foot">';
-    if(op.mats && op.mats.length){
-      html += '<span class="cnt">' + op.mats.length + ' 项材料</span>' +
-              '<span class="prep"><i class="opbar"><b></b></i><em class="opn">0/' + op.mats.length + '</em></span>';
-    } else {
-      html += '<span class="cnt">' + (op.flow ? op.flow.steps.length + ' 个环节' : '材料清单待录入') + '</span>';
-    }
-    if(op.flow){
-      html += '<button class="btn-flow" type="button">查看流程' +
-              '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
-    }
-    html += '</div>';
+    item.innerHTML = head + '<div class="dir-panel"><div class="op">' + inner + '</div></div>';
 
-    card.innerHTML = html;
     if(op.flow){
-      card.querySelector('.btn-flow').addEventListener('click', function(){ openFlow(op); });
+      item.querySelector('.btn-flow').addEventListener('click', function(){ openFlow(op); });
     }
-    card.addEventListener('click', function(e){
-      if(e.target.closest('.mat, .btn-flow, button, a')) return;
-      if(cat.noFocus && op.flow){ openFlow(op); return; }   /* 该板块点卡片直接看流程 */
-      focusOp(card);
-    });
-    gridL2.appendChild(card);
+    item.querySelector('.dir-head').addEventListener('click', function(){ toggleItem(item); });
+    gridL2.appendChild(item);
   });
+
+  updateCounts();
+}
+
+/* 目录：一次只展开一项，点标题可收起 */
+function panelOpen(item){
+  const panel = item.querySelector('.dir-panel');
+  if(!panel) return;
+  panel.style.height = panel.scrollHeight + 'px';
+  panel.addEventListener('transitionend', function onEnd(e){
+    if(e.propertyName !== 'height') return;
+    panel.removeEventListener('transitionend', onEnd);
+    if(item.classList.contains('open')) panel.style.height = 'auto';
+  });
+}
+function panelClose(item){
+  const panel = item.querySelector('.dir-panel');
+  if(!panel) return;
+  const h = panel.scrollHeight;
+  panel.style.height = h + 'px';
+  requestAnimationFrame(function(){ panel.style.height = '0px'; });
+}
+
+function toggleItem(item){
+  const wasOpen = item.classList.contains('open');
+  Array.prototype.forEach.call(gridL2.querySelectorAll('.dir-item.open'), function(x){
+    if(x === item) return;
+    x.classList.remove('open');
+    panelClose(x);
+    const h = x.querySelector('.dir-head');
+    if(h) h.setAttribute('aria-expanded','false');
+  });
+  item.classList.toggle('open', !wasOpen);
+  item.querySelector('.dir-head').setAttribute('aria-expanded', String(!wasOpen));
+  openItem = wasOpen ? null : item;
+  if(wasOpen) panelClose(item); else panelOpen(item);
+
+  if(!wasOpen){
+    requestAnimationFrame(function(){
+      const br = bodyEl.getBoundingClientRect(), r = item.getBoundingClientRect();
+      if(r.top < br.top + 8 || r.bottom > br.bottom - 8){
+        bodyEl.scrollTo({ top: bodyEl.scrollTop + (r.top - br.top) - 12, behavior:'smooth' });
+      }
+    });
+  }
 }
 
 function showView(name){
@@ -1526,50 +1616,27 @@ function renderLegend(cat){
 
 function updateCounts(){
   if(!activeCat) return;
-  const cards = gridL2.querySelectorAll('.op');
-  cards.forEach(function(card){
-    const mats = card.querySelectorAll('.mat');
+  Array.prototype.forEach.call(gridL2.querySelectorAll('.dir-item'), function(item){
+    const mats = item.querySelectorAll('.mat');
     if(!mats.length) return;
-    const d = card.querySelectorAll('.mat.done').length;
-    const prep = card.querySelector('.prep');
+    const d = item.querySelectorAll('.mat.done').length;
+    const all = d === mats.length;
+    const prep = item.querySelector('.dir-head .prep');
     if(prep){
       const bar = prep.querySelector('.opbar b');
       const num = prep.querySelector('.opn');
       if(bar) bar.style.width = (d / mats.length * 100) + '%';
       if(num) num.textContent = d + '/' + mats.length;
     }
-    card.classList.toggle('all-done', d === mats.length);
+    item.classList.toggle('all-done', all);
+    const card = item.querySelector('.op');
+    if(card) card.classList.toggle('all-done', all);
   });
-  bMeta.textContent = (document.body.classList.contains('focus-op') && focusCard)
-    ? focusMeta(focusCard) : menuMeta(activeCat);
-}
-
-function updateL1(){
-  DATA.forEach(function(cat){
-    let total = 0, done = 0;
-    cat.ops.forEach(function(op, oi){
-      const mats = op.mats || [];
-      if(!mats.length) return;
-      total++;
-      mats.every(function(m, mi){ return !!PRE[matKey(cat.id, oi, mi)]; }) && done++;
-    });
-    const el = document.querySelector('.l1prep[data-cat="' + cat.id + '"]');
-    if(!el) return;
-    if(!total){
-      const nEl = el.parentNode.querySelector('.n');
-      el.textContent = nEl ? nEl.textContent : '';
-      el.classList.add('static');
-      el.classList.remove('full');
-      return;
-    }
-    el.classList.remove('static');
-    el.textContent = '业务齐全 ' + done + '/' + total;
-    el.classList.toggle('full', done === total);
-  });
+  bMeta.textContent = menuMeta(activeCat);
 }
 
 function refreshAll(){
-  updateL1();
+  /* 首页不再做跨业务统计：每项业务各自独立，只在业务卡片内看自己的进度 */
   if(activeCat) updateCounts();
 }
 
@@ -1579,17 +1646,12 @@ function toggleMat(el){
   else { PRE[k] = 1; el.classList.add('done'); }
   savePre();
   updateCounts();
-  updateL1();
 }
 
 gridL2.addEventListener('click', function(e){
   if(!isPre()) return;
   const el = e.target.closest ? e.target.closest('.mat') : null;
   if(!el) return;
-  if(!document.body.classList.contains('focus-op')){
-    const card = el.closest('.op');
-    if(card) focusOp(card, el);   /* 一动手勾选就进入该业务的专项模式 */
-  }
   toggleMat(el);
 });
 
@@ -2024,10 +2086,9 @@ document.getElementById('pkGo').addEventListener('click', function(){
 });
 
 document.getElementById('btnPrintMiss').addEventListener('click', function(){
-  if(document.body.classList.contains('focus-op') && focusCard){
-    const cat = activeCat;
-    const idx = Array.prototype.indexOf.call(gridL2.children, focusCard);
-    downloadList([opKey(cat.id, idx)]);
+  /* 目录里已展开某项业务 → 只导这一项；否则弹业务选择面板 */
+  if(openItem && activeCat){
+    downloadList([opKey(activeCat.id, Number(openItem.dataset.oi))]);
     return;
   }
   openPicker();
@@ -2039,7 +2100,6 @@ btnResetCheck.addEventListener('click', function(){
   gridL2.querySelectorAll('.mat.done').forEach(function(m){ m.classList.remove('done'); });
   savePre();
   updateCounts();
-  updateL1();
 });
 
 /* =========================================================
@@ -2226,7 +2286,6 @@ try{
     modeSwitch.setAttribute('aria-pressed', 'true');
   }
 }catch(e){}
-updateL1();
 </script>
 </body>
 </html>
