@@ -213,7 +213,7 @@
     padding:3px 8px;border-radius:7px;white-space:nowrap;
   }
   .mats{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-  .mat{display:flex;gap:9px;font-size:12.8px;line-height:1.62;color:var(--ink-2)}
+  .mat{display:flex;gap:9px;font-size:13.4px;line-height:1.6;color:var(--ink-2)}
   .mat i{
     flex:0 0 auto;width:14px;height:14px;border-radius:50%;margin-top:3px;
     border:1.4px solid #b7d4f2;position:relative;background:#fff;
@@ -424,24 +424,33 @@
   }
   .mat{gap:9px}
   .mat .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .mat .mnote{font-size:10.8px;color:#9aafc6;line-height:1.55}
+  .mat .mnote{font-size:11.4px;color:#9aafc6;line-height:1.55}
   .mat i{position:relative;flex:0 0 auto}
 
   /* ===== 预审模式：勾选 ===== */
+  body.precheck .mats{gap:9px;margin-top:12px}
   body.precheck .mat{
-    cursor:pointer;border-radius:9px;padding:4px 6px;margin:-4px -6px;
-    transition:background .2s;
+    cursor:pointer;border-radius:12px;padding:11px 12px;margin:0;gap:11px;
+    align-items:flex-start;min-height:48px;
+    background:#fbfdff;border:1px solid #e6eff9;
+    transition:background .2s,border-color .2s,box-shadow .2s;
+    -webkit-tap-highlight-color:transparent;
   }
-  body.precheck .mat:hover{background:#f3f9ff}
-  body.precheck .mat i{border-radius:5px;width:15px;height:15px;background:#fff;border-color:#a9c7e8}
+  body.precheck .mat:hover{background:#f4faff;border-color:#cfe3fa}
+  body.precheck .mat:active{background:#e9f4ff;border-color:#b7d7f6}
+  body.precheck .mat i{
+    border-radius:6px;width:20px;height:20px;margin-top:0;flex:0 0 auto;
+    background:#fff;border-color:#a9c7e8;border-width:1.6px;
+  }
   body.precheck .mat i::after{display:none}
-  body.precheck .mat.done i{background:var(--blue);border-color:var(--blue)}
-  body.precheck .mat.done i::after{
-    display:block;content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;
-    border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(40deg);
-    border-radius:0;background:none;opacity:1;
+  body.precheck .mat.done{background:#eff6ff;border-color:#c6dcf6}
+  body.precheck .mat.done i{
+    background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l4 4L19 7' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/74% no-repeat;
+    border-color:var(--blue);
   }
-  body.precheck .mat.done .txt{color:#9fb3c9}
+  body.precheck .mat .m{font-size:14.2px;line-height:1.55}
+  body.precheck .mat .mnote{font-size:11.8px}
+  body.precheck .mat.done .m{color:#7f96ae}
   body.precheck .mat.done .mnote{color:#c2d0de}
   body.precheck .mat.done .kbadge{opacity:.55}
 
@@ -465,10 +474,18 @@
   }
   body.focus-op .op:not(.is-focus){opacity:.34;transform:scale(.985);pointer-events:none;filter:saturate(.85)}
   body.focus-op .op.is-focus{
-    opacity:1;transform:scale(1.028);z-index:6;background:#fff;
+    opacity:1;transform:scale(1.055);z-index:6;background:#fff;
     border-color:#9fc7f0;
-    box-shadow:0 30px 64px -30px rgba(16,56,110,.42), 0 0 0 1px rgba(47,127,224,.16);
+    box-shadow:0 34px 70px -28px rgba(16,56,110,.46), 0 0 0 1px rgba(47,127,224,.2);
   }
+  body.focus-op .op.is-focus h4{font-size:17px}
+  body.focus-op .op.is-focus .op-num{width:30px;height:30px;font-size:13px}
+  body.focus-op .op.is-focus .mat{min-height:58px;padding:14px 13px;gap:13px}
+  body.focus-op .op.is-focus .mat i{width:24px;height:24px;border-radius:7px}
+  body.focus-op .op.is-focus .mat .m{font-size:15.4px;line-height:1.55}
+  body.focus-op .op.is-focus .mat .mnote{font-size:12.2px}
+  body.focus-op .op.is-focus .kbadge{font-size:10.5px;padding:5px 8px}
+  body.focus-op .op.is-focus .opbar{width:120px;height:6px}
   body.focus-op .op.is-focus .focus-flag{display:inline-flex}
   body.focus-op .op:not(.is-focus) .focus-flag{display:none}
   .foot-hint{font-size:12px;color:var(--ink-3);white-space:nowrap;margin-right:auto}
@@ -590,6 +607,18 @@
     .ck-progress{order:3;flex:1 0 100%;min-width:0}
     .foot-hint{display:none}
     .opbar{width:64px}
+    body.precheck .mat{padding:12px 11px;min-height:52px;gap:11px}
+    body.precheck .mat .m{font-size:14.6px}
+    body.precheck .mat i{width:22px;height:22px}
+    body.focus-op .op.is-focus{
+      transform:none;margin:0 -8px;z-index:6;
+      box-shadow:0 26px 60px -26px rgba(16,56,110,.42), 0 0 0 1px rgba(47,127,224,.22);
+    }
+    body.focus-op .op.is-focus .mat{min-height:60px;padding:15px 13px;gap:13px;border-radius:13px}
+    body.focus-op .op.is-focus .mat i{width:26px;height:26px;border-radius:8px}
+    body.focus-op .op.is-focus .mat .m{font-size:16px;line-height:1.55}
+    body.focus-op .op.is-focus .mat .mnote{font-size:12.8px}
+    body.focus-op .op.is-focus h4{font-size:18px}
     .foot-check .btn{padding:9px 10px;font-size:11.5px;gap:5px}
     .foot-check .btn svg{width:12px;height:12px}
     .home-actions{margin-top:12px}
@@ -1170,18 +1199,31 @@ document.addEventListener('keydown', function(e){
    ========================================================= */
 let focusCard = null;
 
-function focusOp(card){
-  if(focusCard === card){ blurOp(); return; }
+function focusOp(card, anchor){
+  if(focusCard === card){
+    if(!anchor) blurOp();   /* 再次点卡片本身 = 退出；勾选材料时保持 */
+    return;
+  }
   if(focusCard) focusCard.classList.remove('is-focus');
   focusCard = card;
   card.classList.add('is-focus');
   document.body.classList.add('focus-op');
+
   requestAnimationFrame(function(){
-    const bh = bodyEl.clientHeight;
-    const cr = card.getBoundingClientRect();
     const br = bodyEl.getBoundingClientRect();
+    /* 点在某一项材料上：该行看得见就不动，避免勾选时列表跳动 */
+    if(anchor){
+      const ar = anchor.getBoundingClientRect();
+      const margin = 90;
+      if(ar.top >= br.top + margin && ar.bottom <= br.bottom - margin) return;
+      const t = ar.top - br.top + bodyEl.scrollTop - (br.height - ar.height) / 2;
+      bodyEl.scrollTo({ top: Math.max(0, t), behavior:'smooth' });
+      return;
+    }
+    const cr = card.getBoundingClientRect();
     const top = cr.top - br.top + bodyEl.scrollTop;
     const ch = cr.height;
+    const bh = br.height;
     const target = ch > bh * 0.82 ? top - 14 : top - Math.max(14, (bh - ch) / 2);
     bodyEl.scrollTo({ top: Math.max(0, target), behavior:'smooth' });
   });
@@ -1395,7 +1437,12 @@ function toggleMat(el){
 gridL2.addEventListener('click', function(e){
   if(!isPre()) return;
   const el = e.target.closest ? e.target.closest('.mat') : null;
-  if(el) toggleMat(el);
+  if(!el) return;
+  if(!document.body.classList.contains('focus-op')){
+    const card = el.closest('.op');
+    if(card) focusOp(card, el);   /* 一动手勾选就进入该业务的专项模式 */
+  }
+  toggleMat(el);
 });
 
 modeSwitch.addEventListener('click', function(){
