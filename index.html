@@ -512,10 +512,33 @@
   .ck-progress i{display:block;height:100%;width:0;border-radius:99px;
     background:linear-gradient(90deg,#4d95ea,#1c5fb8);transition:width .35s ease}
 
-  /* ===== 打印缺件清单 ===== */
+  /* ===== 材料清单下载 ===== */
   .home-actions{display:none;margin-top:16px}
   body.precheck .home-actions{display:block}
   .print-btn{padding:10px 18px}
+  .picker{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    padding:16px;background:rgba(12,34,62,.34);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .picker.hide{display:none}
+  .picker-box{
+    width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;
+    background:#fff;border:1px solid #dbe9f8;border-radius:18px;
+    box-shadow:0 40px 80px -40px rgba(12,34,62,.6);overflow:hidden;
+  }
+  .picker-head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+  .picker-head b{display:block;font-size:15px;color:var(--ink)}
+  .picker-head span{display:block;margin-top:4px;font-size:11.5px;color:var(--ink-3)}
+  .picker-list{flex:1;overflow-y:auto;padding:10px 12px 14px;-webkit-overflow-scrolling:touch}
+  .pk-cat{font-size:11px;color:#9aafc6;letter-spacing:.6px;margin:12px 6px 6px}
+  .pk-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;cursor:pointer;
+    font-size:13.5px;color:var(--ink-2);transition:background .2s}
+  .pk-row:hover{background:#f4faff}
+  .pk-row input{width:18px;height:18px;accent-color:#1c5fb8;flex:0 0 auto}
+  .pk-name{flex:1;min-width:0}
+  .pk-meta{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+  .picker-foot{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line);
+    background:linear-gradient(180deg,#fdfeff,#fff)}
+  .picker-foot .spacer{flex:1}
+
   .toast{
     position:fixed;left:50%;bottom:36px;transform:translate(-50%,14px);z-index:120;
     background:rgba(18,42,75,.92);color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;
@@ -649,12 +672,12 @@
       需要动手操作的网银业务，以分步流程卡呈现经办、授权环节的要点与界面示意。
     </p>
     <p class="precheck-hint">
-      <b>厅堂预审已开启</b> 打开板块后逐项点击勾选客户已带来的材料，底部实时统计缺件；再点开关即可切回标准模式。
+      <b>厅堂预审已开启</b> 点开业务卡片后逐项勾选客户已带来的材料，每项业务各自统计进度；再点开关即可切回标准模式。
     </p>
     <div class="home-actions">
       <button class="btn print-btn" id="btnPrintAll" type="button">
         <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
-        下载全部缺件清单 PDF
+        下载材料清单 PDF
       </button>
     </div>
     <div class="stats">
@@ -733,11 +756,29 @@
       <div class="foot-check hide" id="footCheck">
         <span class="foot-hint">每项业务单独核对</span>
         <button class="btn" id="btnOnlyMiss" type="button">只看缺件</button>
-        <button class="btn" id="btnPrintMiss" type="button" title="下载本板块缺件清单 PDF">
+        <button class="btn" id="btnPrintMiss" type="button" title="下载材料清单 PDF">
           <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
           下载清单
         </button>
         <button class="btn" id="btnResetCheck" type="button">清空</button>
+      </div>
+    </div>
+
+    <!-- 选择要下载的业务 -->
+    <div class="picker hide" id="picker">
+      <div class="picker-box">
+        <div class="picker-head">
+          <b>选择要下载的业务</b>
+          <span id="pkHint">生成一份 A4 材料清单，含所选业务的全部材料</span>
+        </div>
+        <div class="picker-list" id="pickerList"></div>
+        <div class="picker-foot">
+          <button class="btn" id="pkAll" type="button">全选</button>
+          <button class="btn" id="pkNone" type="button">清空</button>
+          <span class="spacer"></span>
+          <button class="btn" id="pkCancel" type="button">取消</button>
+          <button class="btn primary" id="pkGo" type="button">生成 PDF</button>
+        </div>
       </div>
     </div>
   </div>
@@ -930,7 +971,7 @@ const DATA = [
     id:'online',
     kicker:'E-BANKING',
     title:'网银高频业务',
-    desc:'企业网银日常操作：转账、对账、代发、查询与证书激活，多为经办 + 授权双人完成。',
+    desc:'企业网银日常操作：转账、对账、代发、查询与证书更新，多为经办 + 授权双人完成。',
     icon:ICONS.online,
     ops:[
       {
@@ -969,7 +1010,36 @@ const DATA = [
       },
       {
         name:'网银对账',
-        mats:[], pending:'该项业务的材料要求尚未录入，可先按行内网银对账规程准备。'
+        flow:{
+          who:'经办 + 审批双人操作',
+          steps:[
+            {
+              role:'maker', roleText:'经办',
+              title:'进入银企对账经办',
+              text:'具有经办权限的企业网银操作用户登录企业网银客户端，点击「账务管理 → 银企对账 → 经办」。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'选择账号并查询',
+              text:'选择「账号」，然后点击「查询」，系统返回待对账记录。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'核对余额与交易明细',
+              text:'查到记录后核对对账月份余额是否相符；点击右侧「交易明细查询」可直接查询交易，每条记录可选择需要的业务模式。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'勾选记录并提交对账',
+              text:'勾选需要对账的记录，或点击「选择全部」，然后点击右下角「提交对账」→「确定」。',
+              subs:[
+                '提示「等待审批」：还需审批用户登录企业网银，点击「账务管理 → 银企对账 → 审批」完成审批',
+                '提示「终审完毕」：对账完成，可通过「查询」菜单查询记录'
+              ]
+            }
+          ]
+        },
+        mats:[]
       },
       {
         name:'网银代发',
@@ -1000,15 +1070,61 @@ const DATA = [
       },
       {
         name:'账务查询',
-        mats:[], pending:'该项业务的材料与权限要求尚未录入，可先按行内网银查询权限管理规定准备。'
+        flow:{
+          who:'经办用户登录即可查询',
+          steps:[
+            {
+              role:'maker', roleText:'经办',
+              title:'交易明细',
+              text:'点击「账务管理 → 账务查询 → 交易查询」，可查询近 5 年内的交易明细。',
+              subs:['每次查询的时间间隔不能超过 1 年，可分 5 次查询','查询结果不含印章']
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'当前余额',
+              text:'点击「账务管理 → 账务查询 → 账户总表」，查看各账户当前余额。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'历史余额',
+              text:'点击「账务管理 → 账务查询 → 历史余额查询」，可查询近 13 个月内的历史余额。',
+              subs:['2007-01-01 至 5 年前的交易，可通过企业网银「历史流水补制」功能申请查询']
+            }
+          ]
+        },
+        mats:[]
       },
       {
         name:'新开户 / 变更管理员证书激活',
         mats:[], pending:'该项业务的材料与激活方式尚未录入，通常需携带营业执照、管理员身份证件及预留印鉴到柜面办理。'
       },
       {
-        name:'证书维护激活',
-        mats:[], pending:'该项业务的材料与办理渠道尚未录入，可参考「网银证书维护」的材料要求先行准备。'
+        name:'证书更新',
+        flow:{
+          who:'经办（证书持有人）本人操作',
+          steps:[
+            {
+              role:'maker', roleText:'经办',
+              title:'登录并进入证书管理',
+              text:'打开企业网银 U-BANK 客户端或企业网银网页版，插入证书（即网银 UKEY），在登录界面单独输入「证书密码」（无需输入登录密码），点击「证书管理」。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'查看有效期与证书状态',
+              text:'查看证书有效期终止日期；若已过期或即将过期，点击下方的「状态查看」。'
+            },
+            {
+              role:'maker', roleText:'经办',
+              title:'按状态更新或下载',
+              text:'根据对应状态操作：更新已下载 / 签发已下载 → 点击「更新」按钮；证书更新中 → 等待状态变为「等待下载」（一般 5–10 分钟）；证书等待下载 → 点击「下载」按钮完成更新流程。',
+              subs:[
+                '完成更新后的证书状态同样是「更新已下载 / 签发已下载」，如刚完成更新，请务必退出后重新进入「证书管理」查看有效期',
+                '若提示「证书过期超过 6 个月，请到银行重新申请」，需向任一对公柜台递交申请维护'
+              ]
+            }
+          ]
+        },
+        mats:[]
       }
     ]
   }
@@ -1430,7 +1546,7 @@ btnOnlyMiss.addEventListener('click', function(){
 });
 
 /* =========================================================
-   缺件清单：生成为 A4 PDF 下载
+   材料清单：生成为 A4 PDF 下载
    ========================================================= */
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
@@ -1442,18 +1558,27 @@ function toast(msg){
   toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
 }
 
-function collectMissing(scope){
+function opKey(catId, oi){ return catId + ':' + oi; }
+
+/* 取出材料清单（含已勾选项，keys = 选中的业务；null 表示全部） */
+function collectList(keys){
   const groups = [];
   DATA.forEach(function(cat){
-    if(scope && cat.id !== scope) return;
     cat.ops.forEach(function(op, oi){
-      const items = [];
-      (op.mats || []).forEach(function(m, mi){
-        if(PRE[matKey(cat.id, oi, mi)]) return;
+      if(!(op.mats && op.mats.length)) return;
+      const key = opKey(cat.id, oi);
+      if(keys && keys.indexOf(key) < 0) return;
+      const items = op.mats.map(function(m, mi){
         const kd = MAT_KIND[m] || ['copy', ''];
-        items.push({name:m, note:kd[1], kind:KIND_META[kd[0]].label});
+        return {
+          name:m, note:kd[1], kind:KIND_META[kd[0]].label,
+          done: !!PRE[matKey(cat.id, oi, mi)]
+        };
       });
-      if(items.length) groups.push({cat:cat.title, op:op.name, items:items, matTotal:(op.mats || []).length});
+      groups.push({
+        cat:cat.title, op:op.name, items:items,
+        matTotal:items.length, done:items.filter(function(i){ return i.done; }).length
+      });
     });
   });
   return groups;
@@ -1486,14 +1611,12 @@ function wrapText(ctx, text, maxW, firstW){
     else cur = t;
   }
   if(cur) lines.push(cur);
-  /* 行首不出现收尾标点：把它拉回上一行 */
   for(let i = 1; i < lines.length; i++){
     while(lines[i].length && TAIL_PUNC.indexOf(lines[i][0]) > -1){
       lines[i - 1] += lines[i][0];
       lines[i] = lines[i].slice(1);
     }
   }
-  /* 末行只剩一个字时并回上一行，避免“孤字” */
   if(lines.length > 1 && lines[lines.length - 1].length <= 1){
     lines[lines.length - 2] += lines[lines.length - 1];
     lines.pop();
@@ -1508,7 +1631,7 @@ function sheetDate(){
   return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
 }
 
-function drawSheet(groups, scope, k){
+function drawSheet(groups, title, k){
   const cv = document.createElement('canvas');
   cv.width = Math.round(PAGE_W);
   cv.height = Math.round(PAGE_H);
@@ -1518,11 +1641,9 @@ function drawSheet(groups, scope, k){
   ctx.textBaseline = 'top';
 
   const M = 11 * MMU, right = PAGE_W - M;
+  const single = groups.length === 1;
   const f = function(pt){ return Math.max(9, Math.round(pt * k * DPI / 72)); };
-  const fs = { title:19*k, sub:8*k, meta:8.4*k, gt:8.5*k, gts:6.7*k, item:8.2*k, note:6.7*k, badge:6.4*k, gc:6.5*k, sig:8.2*k, foot:6.6*k };
-
-  const cat = scope ? DATA.filter(function(c){ return c.id === scope; })[0] : null;
-  const title = (cat ? cat.title + ' · ' : '对公业务') + '材料缺件清单';
+  const fs = { title:19*k, sub:8*k, meta:8.4*k, gt:8.5*k, gts:6.7*k, item:8.2*k, note:6.7*k, badge:6.4*k, gc:6.5*k, foot:6.6*k };
 
   let y = 12 * MMU;
   ctx.font = '700 ' + f(fs.title) + 'px ' + SHEET_FONT;
@@ -1533,8 +1654,8 @@ function drawSheet(groups, scope, k){
   ctx.font = f(fs.sub) + 'px ' + SHEET_FONT;
   ctx.fillStyle = '#6b86a6';
   ctx.textAlign = 'right';
-  ctx.fillText('客户联 · 请按清单补齐材料后再回厅堂办理', right, y + 0.8 * MMU);
-  ctx.fillText('材料齐后可免排队直接到对公窗口', right, y + 0.8 * MMU + p2px(fs.sub) * 1.62);
+  ctx.fillText('客户联 · 列示本业务所需全部材料', right, y + 0.8 * MMU);
+  ctx.fillText('方框已打勾的为已携带材料', right, y + 0.8 * MMU + p2px(fs.sub) * 1.62);
   ctx.textAlign = 'left';
 
   y += titleH + 2.6 * MMU;
@@ -1542,40 +1663,21 @@ function drawSheet(groups, scope, k){
   ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(right, y); ctx.stroke();
   y += 4.2 * MMU;
 
-  /* 表头：客户 / 业务 / 涉及业务数 / 日期 */
   ctx.font = f(fs.meta) + 'px ' + SHEET_FONT;
+  ctx.fillStyle = '#3c5a80';
   const metaLH = p2px(fs.meta) * 1.45;
-  const metaTop = y;
-  let mx = M;
-  function metaSeg(text, fillW){
-    const w = ctx.measureText(text).width;
-    if(mx + w + (fillW || 0) > right && mx > M){ mx = M; y += metaLH; }
-    ctx.fillStyle = '#3c5a80';
-    ctx.fillText(text, mx, y);
-    mx += w;
-    if(fillW){
-      const ux = mx + 2 * MMU;
-      ctx.strokeStyle = '#9fb3c9'; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(ux, y + p2px(fs.meta) * 1.02);
-      ctx.lineTo(ux + fillW, y + p2px(fs.meta) * 1.02);
-      ctx.stroke();
-      mx = ux + fillW + 7 * MMU;
-    } else {
-      mx += 9 * MMU;
-    }
-  }
-  metaSeg('客户名称：', 33 * MMU);
-  metaSeg('办理业务：', 29 * MMU);
-  metaSeg('涉及业务：' + groups.length + ' 项');
-  metaSeg('打印日期：' + sheetDate());
+  const totalItems = groups.reduce(function(n, g){ return n + g.items.length; }, 0);
+  ctx.fillText(single ? '共 ' + totalItems + ' 条材料'
+                      : '共 ' + groups.length + ' 项业务 · ' + totalItems + ' 条材料', M, y);
+  ctx.textAlign = 'right';
+  ctx.fillText(sheetDate(), right, y);
+  ctx.textAlign = 'left';
 
-  const startY = metaTop + metaLH + 3.4 * MMU;
-  const bottom = PAGE_H - 30 * MMU;
+  const startY = y + metaLH + 2.6 * MMU;
+  const bottom = PAGE_H - 18 * MMU;
 
-  /* 两栏排版 */
   const gap = 6 * MMU;
-  const colW = (right - M - gap) / 2;
+  const colW = single ? (right - M) * 0.66 : (right - M - gap) / 2;
   const padX = 2.4 * MMU, padY = 1.9 * MMU;
   const innerW = colW - padX * 2;
 
@@ -1595,21 +1697,41 @@ function drawSheet(groups, scope, k){
       const h = Math.max(1, lines.length) * lineH + nlines.length * noteH + 1.3 * MMU;
       return { it:it, lines:lines, nlines:nlines, badgeW:badgeW, h:h, lineH:lineH, noteH:noteH };
     });
-    const h = padY * 2 + headH + 1.1 * MMU + items.reduce(function(s, it){ return s + it.h; }, 0);
+    const h = padY * 2 + headH + 1.1 * MMU + items.reduce(function(s2, it){ return s2 + it.h; }, 0);
     return { g:g, gi:gi, items:items, h:h, headH:headH };
   });
 
-  const colY = [startY, startY];
-  let c = 0, overflow = false;
-  plan.forEach(function(pb){
-    if(colY[c] + pb.h > bottom){
-      if(c < 1) c = 1;
-      else overflow = true;
+  /* 分栏：单业务通栏；多业务按高度均衡分两栏 */
+  let overflow = false;
+  const stepH = 2.1 * MMU;
+  if(single){
+    let yy = startY;
+    plan.forEach(function(pb){
+      pb.x = M + ((right - M) - colW) / 2; pb.y = yy;
+      yy += pb.h + stepH;
+      if(pb.y + pb.h > bottom) overflow = true;
+    });
+  } else {
+    let split = plan.length;
+    let best = Infinity;
+    for(let k = 1; k < plan.length; k++){
+      let h1 = 0, h2 = 0;
+      for(let i = 0; i < plan.length; i++){
+        if(i < k) h1 += plan[i].h + stepH; else h2 += plan[i].h + stepH;
+      }
+      const m = Math.max(h1, h2);
+      if(m < best){ best = m; split = k; }
     }
-    pb.x = M + c * (colW + gap);
-    pb.y = colY[c];
-    colY[c] += pb.h + 2.1 * MMU;
-  });
+    if(best > (bottom - startY)) overflow = true;
+    const colY = [startY, startY];
+    plan.forEach(function(pb, i){
+      const c = i < split ? 0 : 1;
+      pb.x = M + c * (colW + gap);
+      pb.y = colY[c];
+      colY[c] += pb.h + stepH;
+      if(pb.y + pb.h > bottom) overflow = true;
+    });
+  }
 
   plan.forEach(function(pb){
     const x0 = pb.x, y0 = pb.y, w = colW;
@@ -1640,21 +1762,39 @@ function drawSheet(groups, scope, k){
     ctx.fillText(pb.g.cat, hx, hy + p2px(fs.gt) * 0.22);
 
     ctx.font = f(fs.gc) + 'px ' + SHEET_FONT;
-    ctx.fillStyle = '#b4732a';
+    ctx.fillStyle = pb.g.done === pb.g.matTotal ? '#0d7a5f' : '#5a7391';
     ctx.textAlign = 'right';
-    ctx.fillText('缺 ' + pb.g.items.length + ' / 共 ' + pb.g.matTotal + ' 项', x0 + w - padX, hy + p2px(fs.gt) * 0.24);
+    ctx.fillText('已备 ' + pb.g.done + ' / 共 ' + pb.g.matTotal + ' 项', x0 + w - padX, hy + p2px(fs.gt) * 0.24);
     ctx.textAlign = 'left';
 
     let iy = y0 + padY + pb.headH + 1.1 * MMU;
     pb.items.forEach(function(it){
       const bs = 2.8 * MMU;
       const bx = x0 + padX;
-      ctx.strokeStyle = '#7d93ab'; ctx.lineWidth = 1.6;
-      ctx.strokeRect(bx, iy + p2px(fs.item) * 0.2, bs, bs);
+      const by = iy + p2px(fs.item) * 0.2;
+
+      if(it.it.done){
+        ctx.fillStyle = '#1c5fb8';
+        ctx.strokeStyle = '#1c5fb8';
+        ctx.lineWidth = 1.6;
+        rr(ctx, bx, by, bs, bs, 0.5 * MMU);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(bx + bs * 0.24, by + bs * 0.52);
+        ctx.lineTo(bx + bs * 0.44, by + bs * 0.74);
+        ctx.lineTo(bx + bs * 0.78, by + bs * 0.26);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#7d93ab';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(bx, by, bs, bs);
+      }
 
       const tx = bx + bs + 2.2 * MMU;
       ctx.font = f(fs.item) + 'px ' + SHEET_FONT;
-      ctx.fillStyle = '#20364f';
+      ctx.fillStyle = it.it.done ? '#5a7391' : '#20364f';
       it.lines.forEach(function(ln, li){
         ctx.fillText(ln, tx, iy + li * it.lineH + p2px(fs.item) * 0.08);
       });
@@ -1679,42 +1819,21 @@ function drawSheet(groups, scope, k){
     });
   });
 
-  /* 落款 */
-  const fy = PAGE_H - 25 * MMU;
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = '#c9dcf2'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(M, fy); ctx.lineTo(right, fy); ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.font = f(fs.sig) + 'px ' + SHEET_FONT;
-  const segW = (right - M) / 3;
-  ['厅堂经办：', '客户确认：', '联系电话：'].forEach(function(t, i){
-    const sx = M + i * segW;
-    ctx.fillStyle = '#3c5a80';
-    ctx.fillText(t, sx, fy + 2.6 * MMU);
-    const tw = ctx.measureText(t).width;
-    ctx.strokeStyle = '#9fb3c9'; ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(sx + tw + 1.5 * MMU, fy + 2.6 * MMU + p2px(fs.sig) * 1.0);
-    ctx.lineTo(sx + segW - 9 * MMU, fy + 2.6 * MMU + p2px(fs.sig) * 1.0);
-    ctx.stroke();
-  });
-
   ctx.font = f(fs.foot) + 'px ' + SHEET_FONT;
   ctx.fillStyle = '#9aafc6';
   ctx.textAlign = 'center';
-  ctx.fillText('清单按业务分列，每项业务的材料单独核对；标注「原件＋复印」的材料可携带原件到厅堂现场复印。具体以窗口核验为准。',
-               PAGE_W / 2, PAGE_H - 13 * MMU);
+  ctx.fillText('本清单仅供客户核对与携带材料使用，标注「原件＋复印」的材料可携带原件到厅堂现场复印，具体以窗口核验为准。',
+               PAGE_W / 2, PAGE_H - 12 * MMU);
   ctx.textAlign = 'left';
 
   return { canvas:cv, overflow:overflow };
 }
 
-function renderSheet(groups, scope){
-  let k = 1, res = drawSheet(groups, scope, 1);
+function renderSheet(groups, title){
+  let k = 1, res = drawSheet(groups, title, 1);
   for(let i = 0; i < 8 && res.overflow; i++){
     k -= 0.055;
-    res = drawSheet(groups, scope, k);
+    res = drawSheet(groups, title, k);
   }
   return res.canvas;
 }
@@ -1752,14 +1871,14 @@ function jpegToPdf(jpeg, w, h){
   return new Blob(parts, { type:'application/pdf' });
 }
 
-function downloadMissing(scope){
-  const groups = collectMissing(scope);
-  if(!groups.length){
-    toast(scope ? '本板块各项业务材料均已备齐，无需下载' : '各项业务材料均已备齐，无需下载');
-    return;
-  }
+function downloadList(keys){
+  const groups = collectList(keys);
+  if(!groups.length){ toast('请至少选择一项业务'); return; }
+  const single = keys && keys.length === 1;
+  const title = (single ? groups[0].op + ' · ' : '对公业务') + '材料清单';
+
   toast('正在生成 A4 清单…');
-  const cv = renderSheet(groups, scope);
+  const cv = renderSheet(groups, title);
   cv.toBlob(function(blob){
     if(!blob){ toast('生成失败，请重试或换用新版浏览器'); return; }
     const fr = new FileReader();
@@ -1768,26 +1887,84 @@ function downloadMissing(scope){
       const pdf = jpegToPdf(bytes, cv.width, cv.height);
       const d = new Date();
       const stamp = d.getFullYear() + pad2n(d.getMonth() + 1) + pad2n(d.getDate());
+      const name = (single ? groups[0].op : '对公业务') + '_材料清单_' + stamp + '.pdf';
       const url = URL.createObjectURL(pdf);
       const a = document.createElement('a');
       a.href = url;
-      a.download = '材料缺件清单_' + stamp + '.pdf';
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
-      toast('已生成 A4 清单 PDF，可在「下载」或预览页保存');
+      toast('已生成材料清单 PDF，可在「下载」或预览页保存');
     };
     fr.readAsArrayBuffer(blob);
   }, 'image/jpeg', 0.94);
 }
 
+/* ---------- 业务选择面板 ---------- */
+const picker = document.getElementById('picker');
+const pickerList = document.getElementById('pickerList');
+
+function buildPicker(){
+  let html = '';
+  DATA.forEach(function(cat){
+    const ops = cat.ops.map(function(op, oi){ return {op:op, oi:oi}; })
+                       .filter(function(o){ return o.op.mats && o.op.mats.length; });
+    if(!ops.length) return;
+    html += '<div class="pk-cat">' + cat.title + '</div>';
+    ops.forEach(function(o){
+      const key = opKey(cat.id, o.oi);
+      const total = o.op.mats.length;
+      let done = 0;
+      o.op.mats.forEach(function(m, mi){ if(PRE[matKey(cat.id, o.oi, mi)]) done++; });
+      html += '<label class="pk-row">' +
+        '<input type="checkbox" value="' + key + '" checked />' +
+        '<span class="pk-name">' + o.op.name + '</span>' +
+        '<span class="pk-meta">' + (done === total ? '已备齐' : '已备 ' + done + '/' + total) + '</span>' +
+      '</label>';
+    });
+  });
+  pickerList.innerHTML = html;
+  const n = pickerList.querySelectorAll('input').length;
+  const hint = document.getElementById('pkHint');
+  if(hint) hint.textContent = '共 ' + n + ' 项业务 · 含所选业务的全部材料，可上下滑动选择';
+}
+
+function openPicker(){
+  buildPicker();
+  picker.classList.remove('hide');
+}
+function closePicker(){ picker.classList.add('hide'); }
+
+picker.addEventListener('click', function(e){
+  if(e.target === picker) closePicker();
+});
+document.getElementById('pkCancel').addEventListener('click', closePicker);
+document.getElementById('pkAll').addEventListener('click', function(){
+  pickerList.querySelectorAll('input').forEach(function(i){ i.checked = true; });
+});
+document.getElementById('pkNone').addEventListener('click', function(){
+  pickerList.querySelectorAll('input').forEach(function(i){ i.checked = false; });
+});
+document.getElementById('pkGo').addEventListener('click', function(){
+  const keys = Array.prototype.slice.call(pickerList.querySelectorAll('input'))
+    .filter(function(i){ return i.checked; }).map(function(i){ return i.value; });
+  if(!keys.length){ toast('请至少选择一项业务'); return; }
+  closePicker();
+  downloadList(keys);
+});
+
 document.getElementById('btnPrintMiss').addEventListener('click', function(){
-  downloadMissing(activeCat ? activeCat.id : null);
+  if(document.body.classList.contains('focus-op') && focusCard){
+    const cat = activeCat;
+    const idx = Array.prototype.indexOf.call(gridL2.children, focusCard);
+    downloadList([opKey(cat.id, idx)]);
+    return;
+  }
+  openPicker();
 });
-document.getElementById('btnPrintAll').addEventListener('click', function(){
-  downloadMissing(null);
-});
+document.getElementById('btnPrintAll').addEventListener('click', openPicker);
 
 btnResetCheck.addEventListener('click', function(){
   Object.keys(PRE).forEach(function(k){ delete PRE[k]; });
