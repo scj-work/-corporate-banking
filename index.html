@@ -446,8 +446,32 @@
   body.precheck .mat.done .kbadge{opacity:.55}
 
   .op-foot .prep{
-    display:none;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-3);font-weight:500;
+    display:none;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3);font-weight:500;
   }
+  .opbar{display:block;width:88px;height:5px;border-radius:99px;background:#e6f0fb;overflow:hidden;flex:0 0 auto}
+  .opbar b{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#4d9bf0,#1c5fb8);transition:width .34s cubic-bezier(.2,.8,.2,1)}
+  .op-foot .opn{font-style:normal;color:#5a7391;font-variant-numeric:tabular-nums}
+  .op.all-done .opbar{background:#dcf3e9}
+  .op.all-done .opbar b{background:linear-gradient(90deg,#3ec79a,#0d7a5f)}
+  .op.all-done .opn{color:#0d7a5f;font-weight:600}
+
+  /* 专项模式：单卡片微放大，其余弱化 */
+  .op{position:relative;z-index:1;transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .28s,box-shadow .34s,border-color .28s}
+  .op-foot .focus-flag,.op-top .focus-flag{display:none}
+  .focus-flag{
+    font-size:10px;color:#1c5fb8;background:#eaf3ff;border:1px solid #d3e6fa;
+    padding:2px 8px;border-radius:99px;white-space:nowrap;font-weight:500;
+  }
+  body.focus-op .op:not(.is-focus){opacity:.34;transform:scale(.985);pointer-events:none;filter:saturate(.85)}
+  body.focus-op .op.is-focus{
+    opacity:1;transform:scale(1.028);z-index:6;background:#fff;
+    border-color:#9fc7f0;
+    box-shadow:0 30px 64px -30px rgba(16,56,110,.42), 0 0 0 1px rgba(47,127,224,.16);
+  }
+  body.focus-op .op.is-focus .focus-flag{display:inline-flex}
+  body.focus-op .op:not(.is-focus) .focus-flag{display:none}
+  .foot-hint{font-size:12px;color:var(--ink-3);white-space:nowrap;margin-right:auto}
   body.precheck .op-foot .prep{display:inline-flex}
   body.precheck .op-foot .cnt{display:none}
   .op.all-done{border-color:#c3e6d8;background:linear-gradient(180deg,#fbfffd,#f3fbf7)}
@@ -564,6 +588,8 @@
     .ck-sum{font-size:11.5px}
     .ck-sum b{font-size:14px}
     .ck-progress{order:3;flex:1 0 100%;min-width:0}
+    .foot-hint{display:none}
+    .opbar{width:64px}
     .foot-check .btn{padding:9px 10px;font-size:11.5px;gap:5px}
     .foot-check .btn svg{width:12px;height:12px}
     .home-actions{margin-top:12px}
@@ -719,8 +745,7 @@
         </button>
       </div>
       <div class="foot-check hide" id="footCheck">
-        <div class="ck-sum"><em id="ckMiss">0/0</em> 项业务待补</div>
-        <div class="ck-progress"><i id="ckBar"></i></div>
+        <span class="foot-hint">每项业务单独核对</span>
         <button class="btn" id="btnOnlyMiss" type="button">只看缺件</button>
         <button class="btn" id="btnPrintMiss" type="button" title="打印本板块的缺件清单">
           <svg viewBox="0 0 24 24"><path d="M6 9V4h12v5M6 18H4v-6h16v6h-2M8 14h8v6H8z"/></svg>
@@ -1096,6 +1121,7 @@ function openBubble(cat, cardEl){
 }
 
 function closeBubble(){
+  blurOp();
   const pr = bubble.getBoundingClientRect();
   const rect = lastCardRect || { left: pr.left + pr.width/2, top: pr.top + pr.height/2, width: 40, height: 40 };
   const cx = rect.left + rect.width / 2;
@@ -1126,6 +1152,7 @@ document.addEventListener('keydown', function(e){
       lightbox.classList.remove('show');
       return;
     }
+    if(document.body.classList.contains('focus-op')){ blurOp(); return; }
     if(overlay.classList.contains('show')){
       if(!viewFlow.classList.contains('hide')) showView('menu');
       else closeBubble();
@@ -1139,9 +1166,47 @@ document.addEventListener('keydown', function(e){
 });
 
 /* =========================================================
+   专项模式：点业务卡片微放大，点空白退出
+   ========================================================= */
+let focusCard = null;
+
+function focusOp(card){
+  if(focusCard === card){ blurOp(); return; }
+  if(focusCard) focusCard.classList.remove('is-focus');
+  focusCard = card;
+  card.classList.add('is-focus');
+  document.body.classList.add('focus-op');
+  requestAnimationFrame(function(){
+    const bh = bodyEl.clientHeight;
+    const cr = card.getBoundingClientRect();
+    const br = bodyEl.getBoundingClientRect();
+    const top = cr.top - br.top + bodyEl.scrollTop;
+    const ch = cr.height;
+    const target = ch > bh * 0.82 ? top - 14 : top - Math.max(14, (bh - ch) / 2);
+    bodyEl.scrollTo({ top: Math.max(0, target), behavior:'smooth' });
+  });
+}
+
+function blurOp(){
+  if(focusCard) focusCard.classList.remove('is-focus');
+  focusCard = null;
+  document.body.classList.remove('focus-op');
+}
+
+/* 点空白处（含其他业务区域）退出专项模式 */
+document.addEventListener('click', function(e){
+  if(!document.body.classList.contains('focus-op')) return;
+  if(e.target.closest('.op.is-focus')) return;
+  if(e.target.closest('#footCheck')) return;      /* 底部按钮不退出 */
+  if(e.target.closest('.bubble-head')) return;    /* 关闭按钮保持可用 */
+  blurOp();
+}, true);
+
+/* =========================================================
    业务材料渲染
    ========================================================= */
 function renderMenu(cat){
+  blurOp();
   gridL2.innerHTML = '';
   cat.ops.forEach(function(op, i){
     const card = document.createElement('div');
@@ -1153,6 +1218,7 @@ function renderMenu(cat){
       '<h4>' + op.name + '</h4>' +
       (op.flow ? '<span class="tag-flow">流程演示</span>' : '') +
       (!op.flow && op.pending ? '<span class="tag-wait">待补充</span>' : '') +
+      '<span class="focus-flag">专项模式 · 点空白退出</span>' +
       '</div>';
 
     if(op.mats && op.mats.length){
@@ -1191,7 +1257,7 @@ function renderMenu(cat){
     html += '<div class="op-foot">';
     if(op.mats && op.mats.length){
       html += '<span class="cnt">' + op.mats.length + ' 项材料</span>' +
-              '<span class="prep">已备 0/' + op.mats.length + '</span>';
+              '<span class="prep"><i class="opbar"><b></b></i><em class="opn">0/' + op.mats.length + '</em></span>';
     } else {
       html += '<span class="cnt">' + (op.flow ? op.flow.steps.length + ' 个环节' : '材料清单待录入') + '</span>';
     }
@@ -1205,6 +1271,10 @@ function renderMenu(cat){
     if(op.flow){
       card.querySelector('.btn-flow').addEventListener('click', function(){ openFlow(op); });
     }
+    card.addEventListener('click', function(e){
+      if(e.target.closest('.mat, .btn-flow, button, a')) return;
+      focusOp(card);
+    });
     gridL2.appendChild(card);
   });
 }
@@ -1230,10 +1300,7 @@ function showView(name){
    ========================================================= */
 const modeSwitch = document.getElementById('modeSwitch');
 const legendEl = document.getElementById('legend');
-const ckDoneEl = document.getElementById('ckDone');
-const ckTotalEl = document.getElementById('ckTotal');
-const ckMissEl = document.getElementById('ckMiss');
-const ckBarEl = document.getElementById('ckBar');
+
 const btnOnlyMiss = document.getElementById('btnOnlyMiss');
 const btnResetCheck = document.getElementById('btnResetCheck');
 const missingEmpty = document.getElementById('missingEmpty');
@@ -1269,25 +1336,24 @@ function renderLegend(cat){
 
 function updateCounts(){
   if(!activeCat) return;
-  let total = 0;
   const cards = gridL2.querySelectorAll('.op');
   cards.forEach(function(card){
     const mats = card.querySelectorAll('.mat');
     if(!mats.length) return;
     const d = card.querySelectorAll('.mat.done').length;
     const prep = card.querySelector('.prep');
-    if(prep) prep.textContent = (d === mats.length) ? '本项材料齐全' : '本项缺 ' + (mats.length - d) + ' 项 / 共 ' + mats.length;
+    if(prep){
+      const bar = prep.querySelector('.opbar b');
+      const num = prep.querySelector('.opn');
+      if(bar) bar.style.width = (d / mats.length * 100) + '%';
+      if(num) num.textContent = d + '/' + mats.length;
+    }
     card.classList.toggle('all-done', d === mats.length);
-    total += 1;
   });
-  const ready = gridL2.querySelectorAll('.op.all-done').length;
-  const pending = total - ready;
-  ckMissEl.textContent = pending + '/' + total;
-  ckBarEl.style.width = total ? (ready / total * 100) + '%' : '0%';
   bMeta.textContent = menuMeta(activeCat) + (isPre() ? ' · 每项业务材料单独核对' : '');
-  const complete = ready;
+  const ready = gridL2.querySelectorAll('.op.all-done').length;
   missingEmpty.classList.toggle('show',
-    document.body.classList.contains('only-missing') && cards.length > 0 && complete === cards.length);
+    document.body.classList.contains('only-missing') && cards.length > 0 && ready === cards.length);
 }
 
 function updateL1(){
