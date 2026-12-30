@@ -82,6 +82,19 @@
   .sub{
     margin-top:18px;max-width:620px;font-size:15px;line-height:1.85;color:var(--ink-2);font-weight:300;
   }
+  .lead-list{
+    margin-top:24px;max-width:880px;list-style:none;padding:0;display:flex;flex-direction:column;gap:16px;
+  }
+  .lead-list li{display:flex;gap:12px;align-items:flex-start}
+  .lead-no{
+    flex:0 0 auto;width:24px;height:24px;border-radius:8px;margin-top:2px;
+    display:grid;place-items:center;font-size:13px;font-weight:700;
+    color:#fff;background:linear-gradient(160deg,#4d95ea,#1c5fb8);
+    box-shadow:0 8px 16px -10px rgba(28,95,184,.9);
+  }
+  .lead-list p{
+    margin:0;font-size:17.5px;line-height:1.68;color:#0f2338;font-weight:500;letter-spacing:.1px;
+  }
   .precheck-hint{
     display:none;margin-top:22px;padding:12px 16px;border-radius:14px;font-size:12.8px;line-height:1.7;
     color:var(--blue-deep);background:#eef6ff;border:1px solid #d3e5fa;max-width:640px;
@@ -318,9 +331,23 @@
   .note-text{font-size:13.2px;line-height:1.85;color:var(--ink-2)}
   .note-text .sub-steps{margin-top:12px;display:flex;flex-direction:column;gap:7px}
   .note-text .sub-steps div{display:flex;gap:8px;font-size:12.6px;color:var(--ink-3)}
-  .note-text .sub-steps span{
-    flex:0 0 auto;width:17px;height:17px;border-radius:5px;background:var(--blue-soft);color:var(--blue-deep);
-    font-size:10.5px;font-weight:700;display:grid;place-items:center;margin-top:2px;
+  .note-text .branch-lead{margin-top:12px;font-size:12.4px;color:var(--ink-3)}
+  .note-text .branches{margin-top:9px;display:flex;flex-direction:column;gap:7px}
+  .note-text .br{
+    display:flex;gap:10px;padding:10px 12px;border:1px solid #dfebf9;border-radius:12px;
+    background:linear-gradient(180deg,#fbfdff,#f4faff);
+  }
+  .note-text .br-no{
+    flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:#e6f0fd;color:var(--blue-deep);
+    font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:2px;
+  }
+  .note-text .br-body{flex:1;min-width:0}
+  .note-text .br-when{font-size:13px;font-weight:600;color:var(--ink);line-height:1.55}
+  .note-text .br-then{margin-top:4px;font-size:12.6px;color:var(--ink-2);line-height:1.65;display:flex;gap:6px}
+  .note-text .br-then::before{content:"→";color:#4d95ea;flex:0 0 auto;font-weight:700}
+  .note-text .br-hint{margin-top:3px;font-size:11.6px;color:var(--ink-3)}
+  .note-text .sub-steps span.sub-dot{
+    flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#b9cee6;margin-top:8px;
   }
   .shot{
     position:relative;border-radius:12px;overflow:hidden;border:1px solid #dbe9f8;
@@ -555,6 +582,9 @@
   @media (max-width:920px){
     h1{font-size:32px;letter-spacing:-.3px}
     .sub{font-size:14px;max-width:none}
+    .lead-list{margin-top:18px;gap:12px}
+    .lead-list p{font-size:15.5px;line-height:1.75;font-weight:500}
+    .lead-no{width:22px;height:22px;border-radius:7px;font-size:12px}
     .grid-l1{grid-template-columns:1fr;gap:14px}
     .card-l1{padding:22px 20px;border-radius:22px}
     .card-l1 h3{font-size:17px}
@@ -672,10 +702,10 @@
   <section class="hero">
     <div class="eyebrow"><i></i>办理材料 · 操作流程</div>
     <h1>对公业务办理<br />资料与<em>流程</em>速查</h1>
-    <p class="sub">
-      先选业务板块，再点开具体业务，即可查看办理该项业务需要携带的证件、凭证与印章；
-      需要动手操作的网银业务，以分步流程卡呈现经办、授权环节的要点与界面示意。
-    </p>
+    <ol class="lead-list">
+      <li><span class="lead-no">1</span><p>先选业务板块，再点开具体业务，即可查看办理该项业务需要携带的证件、凭证与印章。</p></li>
+      <li><span class="lead-no">2</span><p>需要动手操作的网银业务，以分步流程卡呈现经办、授权环节的要点与界面示意。</p></li>
+    </ol>
     <p class="precheck-hint">
       <b>厅堂预审已开启</b> 点开业务卡片后逐项勾选客户已带来的材料，每项业务各自统计进度；再点开关即可切回标准模式。
     </p>
@@ -1039,9 +1069,9 @@ const DATA = [
               role:'maker', roleText:'经办',
               title:'勾选记录并提交对账',
               text:'勾选需要对账的记录，或点击「选择全部」，然后点击右下角「提交对账」→「确定」。',
-              subs:[
-                '提示「等待审批」：还需审批用户登录企业网银，点击「账务管理 → 银企对账 → 审批」完成审批',
-                '提示「终审完毕」：对账完成，可通过「查询」菜单查询记录'
+              branches:[
+                { when:'提示「等待审批」', then:'换审批用户登录企业网银，点击「账务管理 → 银企对账 → 审批」完成审批' },
+                { when:'提示「终审完毕」', then:'对账已完成，可在「查询」菜单查看对账记录' }
               ]
             }
           ]
@@ -1123,7 +1153,13 @@ const DATA = [
             {
               role:'maker', roleText:'经办',
               title:'按状态更新或下载',
-              text:'根据对应状态操作：更新已下载 / 签发已下载 → 点击「更新」按钮；证书更新中 → 等待状态变为「等待下载」（一般 5–10 分钟）；证书等待下载 → 点击「下载」按钮完成更新流程。',
+              text:'先点「状态查看」，确认证书当前状态。',
+              branches:[
+                { when:'更新已下载 / 签发已下载', then:'点击「更新」按钮' },
+                { when:'证书更新中', then:'等待状态变为「等待下载」后，再执行下一条',
+                  hint:'一般等待 5–10 分钟' },
+                { when:'证书等待下载', then:'点击「下载」按钮，完成更新流程' }
+              ],
               subs:[
                 '完成更新后的证书状态同样是「更新已下载 / 签发已下载」，如刚完成更新，请务必退出后重新进入「证书管理」查看有效期',
                 '若提示「证书过期超过 6 个月，请到银行重新申请」，需向任一对公柜台递交申请维护'
@@ -2045,10 +2081,21 @@ function openFlow(op){
 
     inner += '<div class="note-body' + (st.shot ? '' : ' no-shot') + '">';
     inner += '<div class="note-text">' + st.text;
+    if(st.branches && st.branches.length){
+      inner += '<div class="branch-lead">按状态对应操作：</div><div class="branches">';
+      st.branches.forEach(function(b, k){
+        inner += '<div class="br"><span class="br-no">' + (k + 1) + '</span><div class="br-body">' +
+                 '<div class="br-when">' + b.when + '</div>' +
+                 '<div class="br-then"><span>' + b.then + '</span></div>' +
+                 (b.hint ? '<div class="br-hint">' + b.hint + '</div>' : '') +
+                 '</div></div>';
+      });
+      inner += '</div>';
+    }
     if(st.subs && st.subs.length){
       inner += '<div class="sub-steps">';
-      st.subs.forEach(function(s, k){
-        inner += '<div><span>' + (k + 1) + '</span><em style="font-style:normal">' + s + '</em></div>';
+      st.subs.forEach(function(s){
+        inner += '<div><span class="sub-dot"></span><em style="font-style:normal">' + s + '</em></div>';
       });
       inner += '</div>';
     }
